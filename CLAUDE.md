@@ -11,7 +11,7 @@ It targets the WordPress.org plugin directory. A first submission was rejected, 
 ## Commands
 
 - `npm run build` — installs npm deps and copies Chart.js into `assets/js/chart.js`.
-- `npm run update-chartjs` — copies `node_modules/chart.js/dist/chart.umd.js` to `assets/js/chart.js` and strips its source map line. After an update, also bump `CHARTJS_VERSION` in `includes/class-widgets-analyzer-for-elementor.php` and the version in `readme.txt`.
+- `npm run update-chartjs` — copies `node_modules/chart.js/dist/chart.umd.js` to `assets/js/chart.js` and strips its source map line. After an update, also bump `CHARTJS_VERSION` in `includes/class-wafe-plugin.php` and the version in `readme.txt`.
 - `npm run zip` (`bin/build-zip.sh`) — builds `dist/widgets-analyzer-for-elementor-<version>.zip`, leaving out everything in `.distignore`. Use this zip for WordPress.org, never a zip of the raw folder.
 - `php -l <file>` / `node --check assets/js/admin.js` — the only checks available. There are no tests or linters; real testing needs a WordPress install with Elementor active.
 
@@ -19,11 +19,11 @@ It targets the WordPress.org plugin directory. A first submission was rejected, 
 
 ## Architecture
 
-Entry point: `widgets-analyzer-for-elementor.php`. It defines the `WAFE_*` constants, requires the classes, and on `plugins_loaded` creates `Widgets_Analyzer_For_Elementor` only if `elementor/loaded` has fired. The table is created on activation and again on `admin_init` whenever the `wafe_db_version` option differs from `WAFE_DB_VERSION` (bump that constant to run a schema change through `dbDelta`). `uninstall.php` drops the table and option on every site.
+Entry point: `widgets-analyzer-for-elementor.php`. It defines the `WAFE_*` constants, requires the classes, and on `plugins_loaded` creates `WAFE_Plugin` only if `elementor/loaded` has fired. The table is created on activation and again on `admin_init` whenever the `wafe_db_version` option differs from `WAFE_DB_VERSION` (bump that constant to run a schema change through `dbDelta`). `uninstall.php` drops the table and option on every site.
 
 Classes in `includes/`:
 
-- `Widgets_Analyzer_For_Elementor` — the hub. Admin menu (slug `widgets-analyzer-for-elementor`), assets (only on that page), and **all `wp_ajax_wafe_*` handlers**. Every handler starts with `verify_ajax_request()` (nonce `wafe_nonce` + `manage_options`) and reads input through `post_text()`. Export is a normal form submit in a new tab, so it reports errors with `wp_die()`, not JSON.
+- `WAFE_Plugin` — the hub. Admin menu (slug `widgets-analyzer-for-elementor`), assets (only on that page), and **all `wp_ajax_wafe_*` handlers**. Every handler starts with `verify_ajax_request()` (nonce `wafe_nonce` + `manage_options`) and reads input through `post_text()`. Export is a normal form submit in a new tab, so it reports errors with `wp_die()`, not JSON.
 - `WAFE_Analyzer` — the scan. `analyze_batch($offset)` processes 50 posts per call (offset 0 first **clears the table**). The browser calls `wafe_analyze` repeatedly until `done`. It queries published posts with `_elementor_edit_mode = builder` across public post types + `elementor_library` / `elementor-hf` (filterable via `wafe_post_types`), decodes `_elementor_data`, and walks `elements[]` counting `widgetType`. It also wraps Elementor's `widgets_manager` for display names and the list of registered widgets.
 - `WAFE_Database` — owns `{prefix}wafe_widget_analysis` (one row per post + widget type with a count; `analysis_date` is stored in GMT). All aggregate queries live here.
 - `WAFE_Admin` — renders the tabs (dashboard, widgets, content types, charts, export). The widgets tab merges DB stats with all registered Elementor widgets to show used / unused. `WAFE_Admin::format_date()` converts stored GMT dates for display.

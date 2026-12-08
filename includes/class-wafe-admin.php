@@ -60,7 +60,7 @@ class WAFE_Admin {
 	private function tab_url( $tab ) {
 		return add_query_arg(
 			array(
-				'page' => Widgets_Analyzer_For_Elementor::PAGE_SLUG,
+				'page' => WAFE_Plugin::PAGE_SLUG,
 				'tab'  => $tab,
 			),
 			admin_url( 'admin.php' )

@@ -46,7 +46,7 @@ The plugin uses the following JavaScript dependencies:
 - `npm run build`: Install dependencies and update Chart.js
 - `npm run zip`: Build `dist/widgets-analyzer-for-elementor-<version>.zip` for WordPress.org
 
-When you update Chart.js, also update `CHARTJS_VERSION` in `includes/class-widgets-analyzer-for-elementor.php` and the version in `readme.txt`.
+When you update Chart.js, also update `CHARTJS_VERSION` in `includes/class-wafe-plugin.php` and the version in `readme.txt`.
 
 ## File Structure
 

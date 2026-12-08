@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Wires the plugin into WordPress.
  */
-class Widgets_Analyzer_For_Elementor {
+class WAFE_Plugin {
 
 	/**
 	 * Capability needed to use the plugin.

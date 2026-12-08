@@ -29,7 +29,7 @@ define( 'WAFE_DB_VERSION', '1.0.0' );
 require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-database.php';
 require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-analyzer.php';
 require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-admin.php';
-require_once WAFE_PLUGIN_DIR . 'includes/class-widgets-analyzer-for-elementor.php';
+require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-plugin.php';
 
 /**
  * Boot the plugin once all plugins are loaded.
@@ -40,7 +40,7 @@ function wafe_init() {
 		return;
 	}
 
-	new Widgets_Analyzer_For_Elementor();
+	new WAFE_Plugin();
 }
 add_action( 'plugins_loaded', 'wafe_init' );
 
