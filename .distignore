@@ -1,0 +1,20 @@
+# Files and folders left out of the WordPress.org zip (used by bin/build-zip.sh).
+.git
+.gitignore
+.distignore
+.vscode
+.idea
+.claude
+node_modules
+bin
+dist
+package.json
+package-lock.json
+BUILD.md
+INSTALLATION.md
+README.md
+CLAUDE.md
+*.log
+.DS_Store
+Thumbs.db
+languages

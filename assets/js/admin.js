@@ -1,828 +1,416 @@
-jQuery(document).ready(function($) {
-    
-    // Analyze button click
-    $('#ewa-analyze-btn').on('click', function() {
-        var $btn = $(this);
-        var $progress = $('#ewa-progress');
-        
-        $btn.prop('disabled', true).text(ewa_ajax.strings.analyzing);
-        $progress.show();
-        
-        $.ajax({
-            url: ewa_ajax.ajax_url,
-            type: 'POST',
-            data: {
-                action: 'ewa_analyze_content',
-                nonce: ewa_ajax.nonce
-            },
-            success: function(response) {
-                if (response.success) {
-                    location.reload();
-                } else {
-                    alert(ewa_ajax.strings.error);
-                }
-            },
-            error: function() {
-                alert(ewa_ajax.strings.error);
-            },
-            complete: function() {
-                $btn.prop('disabled', false).text('Run Analysis');
-                $progress.hide();
-            }
-        });
-    });
-    
-    // Clear data button click
-    $('#ewa-clear-btn').on('click', function() {
-        if (confirm('Are you sure you want to clear all analysis data?')) {
-            var $btn = $(this);
-            $btn.prop('disabled', true).text('Clearing...');
-            
-            $.ajax({
-                url: ewa_ajax.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'ewa_clear_data',
-                    nonce: ewa_ajax.nonce
-                },
-                success: function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(ewa_ajax.strings.error);
-                    }
-                },
-                error: function() {
-                    alert(ewa_ajax.strings.error);
-                },
-                complete: function() {
-                    $btn.prop('disabled', false).text('Clear Data');
-                }
-            });
-        }
-    });
-    
-    // Export button click (dashboard)
-    $('#ewa-export-btn').on('click', function() {
-        // Redirect to export tab
-        window.location.href = window.location.href.replace(/&tab=[^&]*/, '') + '&tab=export';
-    });
-    
-    // Export download button click
-    $('#ewa-export-download-btn').on('click', function() {
-        var $btn = $(this);
-        var $status = $('#ewa-export-status');
-        var format = $('input[name="export_format"]:checked').val();
-        var type = $('input[name="export_type"]:checked').val();
-        
-        if (!format || !type) {
-            alert('Please select both export format and type.');
-            return;
-        }
-        
-        $btn.prop('disabled', true);
-        $status.show();
-        
-        // Create a form to submit the export request
-        var $form = $('<form>', {
-            method: 'POST',
-            action: ewa_ajax.ajax_url,
-            target: '_blank'
-        });
-        
-        $form.append($('<input>', {
-            type: 'hidden',
-            name: 'action',
-            value: 'ewa_export_data'
-        }));
-        
-        $form.append($('<input>', {
-            type: 'hidden',
-            name: 'nonce',
-            value: ewa_ajax.nonce
-        }));
-        
-        $form.append($('<input>', {
-            type: 'hidden',
-            name: 'format',
-            value: format
-        }));
-        
-        $form.append($('<input>', {
-            type: 'hidden',
-            name: 'type',
-            value: type
-        }));
-        
-        $('body').append($form);
-        $form.submit();
-        $form.remove();
-        
-        // Reset button and status after a short delay
-        setTimeout(function() {
-            $btn.prop('disabled', false);
-            $status.hide();
-        }, 2000);
-    });
-    
-    // View widget details
-    $('.ewa-view-details').on('click', function() {
-        var widgetName = $(this).data('widget');
-        var $modal = $('#ewa-modal');
-        var $title = $('#ewa-modal-title');
-        var $body = $('#ewa-modal-body');
-        
-        $title.text('Loading...');
-        $body.html('<p>Loading content details...</p>');
-        $modal.show();
-        
-        $.ajax({
-            url: ewa_ajax.ajax_url,
-            type: 'POST',
-            data: {
-                action: 'ewa_get_content_details',
-                widget_name: widgetName,
-                nonce: ewa_ajax.nonce
-            },
-            success: function(response) {
-                if (response.success) {
-                    var data = response.data;
-                    var html = '<table class="wp-list-table widefat fixed striped">';
-                    html += '<thead><tr><th>Content Title</th><th>Content Type</th><th>Widget Count</th><th>Analysis Date</th></tr></thead>';
-                    html += '<tbody>';
-                    
-                    data.forEach(function(item) {
-                        html += '<tr>';
-                        html += '<td><a href="' + getEditUrl(item.post_id, item.post_type) + '" target="_blank">' + item.post_title + '</a></td>';
-                        html += '<td>' + getContentTypeName(item.post_type) + '</td>';
-                        html += '<td>' + item.widget_count + '</td>';
-                        html += '<td>' + formatDate(item.analysis_date) + '</td>';
-                        html += '</tr>';
-                    });
-                    
-                    html += '</tbody></table>';
-                    
-                    $title.text('Content using "' + widgetName + '"');
-                    $body.html(html);
-                } else {
-                    $title.text('Error');
-                    $body.html('<p>Failed to load content details.</p>');
-                }
-            },
-            error: function() {
-                $title.text('Error');
-                $body.html('<p>Failed to load content details.</p>');
-            }
-        });
-    });
-    
-    // View content type widgets
-    $('.ewa-view-content-type').on('click', function() {
-        var postType = $(this).data('post-type');
-        var $modal = $('#ewa-modal');
-        var $title = $('#ewa-modal-title');
-        var $body = $('#ewa-modal-body');
-        
-        $title.text('Loading...');
-        $body.html('<p>Loading widget details...</p>');
-        $modal.show();
-        
-        $.ajax({
-            url: ewa_ajax.ajax_url,
-            type: 'POST',
-            data: {
-                action: 'ewa_get_content_type_widgets',
-                post_type: postType,
-                nonce: ewa_ajax.nonce
-            },
-            success: function(response) {
-                if (response.success) {
-                    var data = response.data;
-                    var html = '<table class="wp-list-table widefat fixed striped">';
-                    html += '<thead><tr><th>Widget</th><th>Content Count</th><th>Total Usage</th></tr></thead>';
-                    html += '<tbody>';
-                    
-                    data.forEach(function(item) {
-                        html += '<tr>';
-                        html += '<td>' + item.widget_name + '</td>';
-                        html += '<td>' + item.content_count + '</td>';
-                        html += '<td>' + item.total_usage + '</td>';
-                        html += '</tr>';
-                    });
-                    
-                    html += '</tbody></table>';
-                    
-                    $title.text('Widgets in "' + getContentTypeName(postType) + '"');
-                    $body.html(html);
-                } else {
-                    $title.text('Error');
-                    $body.html('<p>Failed to load widget details.</p>');
-                }
-            },
-            error: function() {
-                $title.text('Error');
-                $body.html('<p>Failed to load widget details.</p>');
-            }
-        });
-    });
-    
-    // Modal close
-    $('.ewa-modal-close').on('click', function() {
-        $('#ewa-modal').hide();
-    });
-    
-    // Close modal when clicking outside
-    $(window).on('click', function(event) {
-        var modal = $('#ewa-modal');
-        if (event.target === modal[0]) {
-            modal.hide();
-        }
-    });
-    
-    // Helper functions
-    function getEditUrl(postId, postType) {
-        // Construct proper WordPress admin edit URL
-        var adminUrl = ajaxurl.replace('admin-ajax.php', '');
-        return adminUrl + 'post.php?action=edit&post=' + postId + '&post_type=' + postType;
-    }
-    
-    function getContentTypeName(postType) {
-        var names = {
-            'post': 'Post',
-            'page': 'Page',
-            'elementor_library': 'Elementor Template',
-            'elementor-hf': 'Elementor Header/Footer'
-        };
-        return names[postType] || postType;
-    }
-    
-    function formatDate(dateString) {
-        var date = new Date(dateString);
-        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
-    }
-    
-    // Charts functionality
-    var ewaCharts = {};
-    
-    // Initialize charts when on charts tab
-    if (window.location.search.includes('tab=charts')) {
-        $(document).ready(function() {
-            initializeCharts();
-        });
-    }
-    
-    // Initialize dashboard chart
-    if (window.location.search.includes('tab=dashboard') || !window.location.search.includes('tab=')) {
-        $(document).ready(function() {
-            if ($('#ewa-dashboard-overview-chart').length > 0) {
-                loadChartData('top_widgets', 'ewa-dashboard-overview-chart', 'bar');
-            }
-        });
-    }
-    
-    // Initialize all charts
-    function initializeCharts() {
-        loadChartData('widget_usage', 'ewa-widget-usage-chart', 'bar');
-        loadChartData('content_types', 'ewa-content-types-chart', 'doughnut');
-        loadChartData('widget_distribution', 'ewa-widget-distribution-chart', 'pie');
-        loadChartData('top_widgets', 'ewa-top-widgets-chart', 'bar');
-    }
-    
-    // Load chart data from server
-    function loadChartData(chartType, canvasId, chartTypeName) {
-        var $canvas = $('#' + canvasId);
-        if ($canvas.length === 0) return;
-        
-        var $loading = $('#ewa-charts-loading');
-        $loading.show();
-        
-        $.ajax({
-            url: ewa_ajax.ajax_url,
-            type: 'POST',
-            data: {
-                action: 'ewa_get_chart_data',
-                chart_type: chartType,
-                nonce: ewa_ajax.nonce
-            },
-            success: function(response) {
-                if (response.success) {
-                    createChart(canvasId, chartTypeName, response.data);
-                } else {
-                    console.error('Failed to load chart data:', response.data);
-                }
-            },
-            error: function() {
-                console.error('Failed to load chart data');
-            },
-            complete: function() {
-                $loading.hide();
-            }
-        });
-    }
-    
-    // Create chart using Chart.js
-    function createChart(canvasId, type, data) {
-        var ctx = document.getElementById(canvasId);
-        if (!ctx) return;
-        
-        // Destroy existing chart if it exists
-        if (ewaCharts[canvasId]) {
-            ewaCharts[canvasId].destroy();
-        }
-        
-        var config = {
-            type: type,
-            data: data,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 20,
-                            usePointStyle: true
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                var label = context.dataset.label || '';
-                                if (label) {
-                                    label += ': ';
-                                }
-                                label += context.parsed.y || context.parsed;
-                                return label;
-                            }
-                        }
-                    }
-                },
-                scales: type === 'bar' ? {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        }
-                    }
-                } : {}
-            }
-        };
-        
-        ewaCharts[canvasId] = new Chart(ctx, config);
-    }
-    
-    // Refresh charts button
-    $('#ewa-refresh-charts').on('click', function() {
-        var $btn = $(this);
-        $btn.prop('disabled', true).text('Refreshing...');
-        
-        // Destroy all existing charts
-        Object.keys(ewaCharts).forEach(function(canvasId) {
-            if (ewaCharts[canvasId]) {
-                ewaCharts[canvasId].destroy();
-            }
-        });
-        ewaCharts = {};
-        
-        // Reinitialize charts
-        setTimeout(function() {
-            initializeCharts();
-            $btn.prop('disabled', false).text('Refresh Charts');
-        }, 500);
-    });
-    
-    // Initialize sorting and filtering for Widget Statistics tab
-    if (window.location.search.includes('tab=widgets')) {
-        initializeWidgetsTable();
-    }
-    
-    // Initialize sorting and filtering for Content Types tab
-    if (window.location.search.includes('tab=content-types')) {
-        initializeContentTypesTable();
-    }
-    
-    // Also initialize when tabs are switched via JavaScript
-    $(document).on('click', '.nav-tab', function() {
-        setTimeout(function() {
-            if ($('#ewa-widgets-table').length && !$('#ewa-widgets-table').data('initialized')) {
-                initializeWidgetsTable();
-            }
-            if ($('#ewa-content-types-table').length && !$('#ewa-content-types-table').data('initialized')) {
-                initializeContentTypesTable();
-            }
-        }, 100);
-    });
+/**
+ * Widgets Analyzer for Elementor - admin page.
+ *
+ * All data from the server is inserted as text (never as HTML), because post
+ * titles and widget names come from user content.
+ */
+/* global jQuery, Chart, wafeAdmin */
+jQuery(function ($) {
+	'use strict';
 
-    // Widget Statistics Table Sorting and Filtering
-    function initializeWidgetsTable() {
-        var $table = $('#ewa-widgets-table');
-        var $search = $('#ewa-widget-search');
-        var $sort = $('#ewa-widget-sort');
-        var $order = $('#ewa-widget-order');
-        var $reset = $('#ewa-widget-reset-filters');
-        var $statusFilter = $('#ewa-widget-status-filter');
-        
-        console.log('Initializing widgets table:', {
-            tableExists: $table.length,
-            searchExists: $search.length,
-            sortExists: $sort.length,
-            orderExists: $order.length,
-            resetExists: $reset.length,
-            statusFilterExists: $statusFilter.length,
-            alreadyInitialized: $table.data('initialized')
-        });
-        
-        // Prevent double initialization
-        if ($table.data('initialized')) {
-            return;
-        }
-        
-        var originalData = [];
-        var filteredData = [];
-        
-        // Store original data
-        $table.find('tbody tr').each(function() {
-            var $row = $(this);
-            var rowData = {
-                element: $row,
-                widget_name: $row.find('td:first strong').text().toLowerCase(),
-                widget_name_raw: $row.find('td:first strong').text(),
-                content_count: parseInt($row.find('td:nth-child(2)').text()) || 0,
-                total_usage: parseInt($row.find('td:nth-child(3)').text()) || 0,
-                post_types: $row.find('td:nth-child(4)').text(),
-                status: $row.data('status')
-            };
-            originalData.push(rowData);
-        });
-        
-        filteredData = originalData.slice();
-        
-        // Initial filter based on status
-        filterAndSortData();
+	var strings = wafeAdmin.strings;
+	var charts = {};
 
-        // Search functionality
-        $search.off('input').on('input', function() {
-            filterAndSortData();
-        });
+	/**
+	 * Replace %s / %1$s style placeholders.
+	 */
+	function sprintf(format) {
+		var args = Array.prototype.slice.call(arguments, 1);
+		var index = 0;
+		return format.replace(/%(?:(\d+)\$)?s/g, function (match, position) {
+			var value = position ? args[position - 1] : args[index++];
+			return value === undefined ? '' : String(value);
+		});
+	}
 
-        // Status filter functionality
-        $statusFilter.off('change').on('change', function() {
-            filterAndSortData();
-        });
-        
-        // Sort functionality
-        $sort.off('change').on('change', function() {
-            filterAndSortData();
-        });
-        
-        $order.off('change').on('change', function() {
-            filterAndSortData();
-        });
-        
-        // Reset filters
-        $reset.off('click').on('click', function() {
-            $search.val('');
-            $sort.val('widget_name');
-            $order.val('asc');
-            $statusFilter.val('used');
-            filterAndSortData();
-        });
-        
-        // Column header sorting
-        $table.find('.ewa-sortable').off('click').on('click', function() {
-            var sortField = $(this).data('sort');
-            var currentSort = $sort.val();
-            var currentOrder = $order.val();
-            
-            if (currentSort === sortField) {
-                // Toggle order if same column
-                $order.val(currentOrder === 'asc' ? 'desc' : 'asc');
-            } else {
-                // Set new sort column
-                $sort.val(sortField);
-                $order.val('asc');
-            }
-            
-            filterAndSortData();
-        });
-        
-        // Mark as initialized
-        $table.data('initialized', true);
-        console.log('Widgets table initialization complete');
-        
-        function filterAndSortData() {
-            var searchTerm = $search.val().toLowerCase();
-            var sortField = $sort.val();
-            var sortOrder = $order.val();
-            var status = $statusFilter.val();
+	/**
+	 * POST to admin-ajax with the nonce added.
+	 */
+	function request(action, data) {
+		return $.ajax({
+			url: wafeAdmin.ajaxUrl,
+			type: 'POST',
+			dataType: 'json',
+			data: $.extend({ action: action, nonce: wafeAdmin.nonce }, data || {})
+		});
+	}
 
-            console.log('Filtering widgets:', { searchTerm, sortField, sortOrder, status });
-            
-            // Filter data
-            filteredData = originalData.filter(function(item) {
-                var matchesSearch = item.widget_name.includes(searchTerm) || 
-                                    item.widget_name_raw.toLowerCase().includes(searchTerm);
-                
-                var matchesStatus = (status === 'all') || (item.status === status);
+	/* ---------------------------------------------------------------------
+	 * Analysis (runs in batches so large sites don't time out)
+	 * ------------------------------------------------------------------- */
 
-                return matchesSearch && matchesStatus;
-            });
-            
-            console.log('Filtered data count:', filteredData.length);
-            
-            // Sort data
-            filteredData.sort(function(a, b) {
-                var aVal = a[sortField];
-                var bVal = b[sortField];
-                
-                if (typeof aVal === 'string') {
-                    aVal = aVal.toLowerCase();
-                    bVal = bVal.toLowerCase();
-                }
-                
-                if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
-                if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
-                return 0;
-            });
-            
-            updateTable();
-            updateSortIndicators();
-        }
-        
-        function updateTable() {
-            var $tbody = $table.find('tbody');
-            $tbody.empty();
-            
-            if (filteredData.length === 0) {
-                var colCount = $table.find('thead th').length;
-                $tbody.append('<tr><td colspan="' + colCount + '">' + ewa_ajax.strings.no_widgets_found + '</td></tr>');
-            } else {
-                filteredData.forEach(function(item) {
-                    // We need to re-clone from originalData to avoid losing the element
-                    var originalItem = originalData.find(function(orig) {
-                        return orig.widget_name_raw === item.widget_name_raw;
-                    });
-                    if (originalItem) {
-                        var $clonedRow = originalItem.element.clone();
-                        $clonedRow.show(); // Ensure it's visible
-                        $tbody.append($clonedRow);
-                    }
-                });
-            }
-            
-            // Reattach event handlers for view details buttons
-            $tbody.find('.ewa-view-details').on('click', function() {
-                var widgetName = $(this).data('widget');
-                showWidgetDetails(widgetName);
-            });
-        }
-        
-        function updateSortIndicators() {
-            $table.find('.ewa-sortable').removeClass('ewa-sorted-asc ewa-sorted-desc');
-            var sortField = $sort.val();
-            var sortOrder = $order.val();
-            $table.find('.ewa-sortable[data-sort="' + sortField + '"]').addClass('ewa-sorted-' + sortOrder);
-        }
-        
-        function showWidgetDetails(widgetName) {
-            var $modal = $('#ewa-modal');
-            var $title = $('#ewa-modal-title');
-            var $body = $('#ewa-modal-body');
-            
-            $title.text('Loading...');
-            $body.html('<p>Loading content details...</p>');
-            $modal.show();
-            
-            $.ajax({
-                url: ewa_ajax.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'ewa_get_content_details',
-                    widget_name: widgetName,
-                    nonce: ewa_ajax.nonce
-                },
-                success: function(response) {
-                    if (response.success) {
-                        var data = response.data;
-                        var html = '<table class="wp-list-table widefat fixed striped">';
-                        html += '<thead><tr><th>Content Title</th><th>Content Type</th><th>Widget Count</th><th>Analysis Date</th></tr></thead>';
-                        html += '<tbody>';
-                        
-                        data.forEach(function(item) {
-                            html += '<tr>';
-                            html += '<td><a href="' + getEditUrl(item.post_id, item.post_type) + '" target="_blank">' + item.post_title + '</a></td>';
-                            html += '<td>' + getContentTypeName(item.post_type) + '</td>';
-                            html += '<td>' + item.widget_count + '</td>';
-                            html += '<td>' + formatDate(item.analysis_date) + '</td>';
-                            html += '</tr>';
-                        });
-                        
-                        html += '</tbody></table>';
-                        
-                        $title.text('Content using "' + widgetName + '"');
-                        $body.html(html);
-                    } else {
-                        $title.text('Error');
-                        $body.html('<p>Failed to load content details.</p>');
-                    }
-                },
-                error: function() {
-                    $title.text('Error');
-                    $body.html('<p>Failed to load content details.</p>');
-                }
-            });
-        }
-    }
+	$('#wafe-analyze-btn').on('click', function () {
+		var $btn = $(this);
+		var $progress = $('#wafe-progress');
+		var $bar = $progress.find('.wafe-progress-bar');
+		var $fill = $progress.find('.wafe-progress-fill');
+		var $text = $progress.find('.wafe-progress-text');
 
-    // Content Types Table Sorting and Filtering
-    function initializeContentTypesTable() {
-        var $table = $('#ewa-content-types-table');
-        var $search = $('#ewa-content-type-search');
-        var $sort = $('#ewa-content-type-sort');
-        var $order = $('#ewa-content-type-order');
-        var $reset = $('#ewa-content-type-reset-filters');
-        
-        console.log('Initializing content types table:', {
-            tableExists: $table.length,
-            searchExists: $search.length,
-            sortExists: $sort.length,
-            orderExists: $order.length,
-            resetExists: $reset.length,
-            alreadyInitialized: $table.data('initialized')
-        });
-        
-        // Prevent double initialization
-        if ($table.data('initialized')) {
-            return;
-        }
-        
-        var originalData = [];
-        var filteredData = [];
-        
-        // Store original data
-        $table.find('tbody tr').each(function() {
-            var $row = $(this);
-            var rowData = {
-                element: $row,
-                post_type: $row.find('td:first strong').text().toLowerCase(),
-                post_type_raw: $row.find('td:first strong').text(),
-                content_count: parseInt($row.find('td:nth-child(2)').text()) || 0,
-                unique_widgets: parseInt($row.find('td:nth-child(3)').text()) || 0,
-                total_widgets: parseInt($row.find('td:nth-child(4)').text()) || 0
-            };
-            originalData.push(rowData);
-        });
-        
-        filteredData = originalData.slice();
-        
-        // Search functionality
-        $search.off('input').on('input', function() {
-            filterAndSortData();
-        });
-        
-        // Sort functionality
-        $sort.off('change').on('change', function() {
-            filterAndSortData();
-        });
-        
-        $order.off('change').on('change', function() {
-            filterAndSortData();
-        });
-        
-        // Reset filters
-        $reset.off('click').on('click', function() {
-            $search.val('');
-            $sort.val('post_type');
-            $order.val('asc');
-            filteredData = originalData.slice();
-            updateTable();
-            updateSortIndicators();
-        });
-        
-        // Column header sorting
-        $table.find('.ewa-sortable').off('click').on('click', function() {
-            var sortField = $(this).data('sort');
-            var currentSort = $sort.val();
-            var currentOrder = $order.val();
-            
-            if (currentSort === sortField) {
-                // Toggle order if same column
-                $order.val(currentOrder === 'asc' ? 'desc' : 'asc');
-            } else {
-                // Set new sort column
-                $sort.val(sortField);
-                $order.val('asc');
-            }
-            
-            filterAndSortData();
-        });
-        
-        // Mark as initialized
-        $table.data('initialized', true);
-        console.log('Content types table initialization complete');
-        
-        function filterAndSortData() {
-            var searchTerm = $search.val().toLowerCase();
-            var sortField = $sort.val();
-            var sortOrder = $order.val();
-            
-            console.log('Filtering content types:', { searchTerm, sortField, sortOrder });
-            
-            // Filter data
-            filteredData = originalData.filter(function(item) {
-                return item.post_type.includes(searchTerm) || 
-                    item.post_type_raw.toLowerCase().includes(searchTerm);
-            });
-            
-            console.log('Filtered content types count:', filteredData.length);
-            
-            // Sort data
-            filteredData.sort(function(a, b) {
-                var aVal = a[sortField];
-                var bVal = b[sortField];
-                
-                if (typeof aVal === 'string') {
-                    aVal = aVal.toLowerCase();
-                    bVal = bVal.toLowerCase();
-                }
-                
-                if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
-                if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
-                return 0;
-            });
-            
-            updateTable();
-            updateSortIndicators();
-        }
-        
-        function updateTable() {
-            var $tbody = $table.find('tbody');
-            $tbody.empty();
-            
-            filteredData.forEach(function(item) {
-                $tbody.append(item.element.clone());
-            });
-            
-            // Reattach event handlers for view widgets buttons
-            $tbody.find('.ewa-view-content-type').on('click', function() {
-                var postType = $(this).data('post-type');
-                showContentTypeWidgets(postType);
-            });
-        }
-        
-        function updateSortIndicators() {
-            $table.find('.ewa-sortable').removeClass('ewa-sorted-asc ewa-sorted-desc');
-            var sortField = $sort.val();
-            var sortOrder = $order.val();
-            $table.find('.ewa-sortable[data-sort="' + sortField + '"]').addClass('ewa-sorted-' + sortOrder);
-        }
-        
-        function showContentTypeWidgets(postType) {
-            var $modal = $('#ewa-modal');
-            var $title = $('#ewa-modal-title');
-            var $body = $('#ewa-modal-body');
-            
-            $title.text('Loading...');
-            $body.html('<p>Loading widget details...</p>');
-            $modal.show();
-            
-            $.ajax({
-                url: ewa_ajax.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'ewa_get_content_type_widgets',
-                    post_type: postType,
-                    nonce: ewa_ajax.nonce
-                },
-                success: function(response) {
-                    if (response.success) {
-                        var data = response.data;
-                        var html = '<table class="wp-list-table widefat fixed striped">';
-                        html += '<thead><tr><th>Widget</th><th>Usage Count</th><th>Content Count</th></tr></thead>';
-                        html += '<tbody>';
-                        
-                        data.forEach(function(item) {
-                            html += '<tr>';
-                            html += '<td><strong>' + item.widget_name + '</strong></td>';
-                            html += '<td>' + item.usage_count + '</td>';
-                            html += '<td>' + item.content_count + '</td>';
-                            html += '</tr>';
-                        });
-                        
-                        html += '</tbody></table>';
-                        
-                        $title.text('Widgets used in "' + postType + '"');
-                        $body.html(html);
-                    } else {
-                        $title.text('Error');
-                        $body.html('<p>Failed to load widget details.</p>');
-                    }
-                },
-                error: function() {
-                    $title.text('Error');
-                    $body.html('<p>Failed to load widget details.</p>');
-                }
-            });
-        }
-    }
+		$btn.prop('disabled', true).text(strings.analyzing);
+		$fill.css('width', '0%');
+		$progress.show();
+
+		function fail() {
+			window.alert(strings.error);
+			$btn.prop('disabled', false).text(strings.runAnalysis);
+			$progress.hide();
+		}
+
+		function runBatch(offset) {
+			request('wafe_analyze', { offset: offset })
+				.done(function (response) {
+					if (!response || !response.success) {
+						fail();
+						return;
+					}
+
+					var result = response.data;
+					var percent = result.total > 0 ? Math.round((result.processed / result.total) * 100) : 100;
+
+					$fill.css('width', percent + '%');
+					$bar.attr('aria-valuenow', percent);
+					$text.text(sprintf(strings.progress, result.processed, result.total));
+
+					if (result.done) {
+						window.location.reload();
+					} else {
+						runBatch(result.processed);
+					}
+				})
+				.fail(fail);
+		}
+
+		runBatch(0);
+	});
+
+	$('#wafe-clear-btn').on('click', function () {
+		if (!window.confirm(strings.confirmClear)) {
+			return;
+		}
+
+		var $btn = $(this);
+		$btn.prop('disabled', true).text(strings.clearing);
+
+		request('wafe_clear_data')
+			.done(function (response) {
+				if (response && response.success) {
+					window.location.reload();
+				} else {
+					window.alert(strings.error);
+				}
+			})
+			.fail(function () {
+				window.alert(strings.error);
+			})
+			.always(function () {
+				$btn.prop('disabled', false).text(strings.clearData);
+			});
+	});
+
+	/* ---------------------------------------------------------------------
+	 * Export
+	 * ------------------------------------------------------------------- */
+
+	$('#wafe-export-download-btn').on('click', function () {
+		var $btn = $(this);
+		var $status = $('#wafe-export-status');
+		var format = $('input[name="wafe_export_format"]:checked').val();
+		var type = $('input[name="wafe_export_type"]:checked').val();
+
+		if (!format || !type) {
+			window.alert(strings.selectExport);
+			return;
+		}
+
+		$btn.prop('disabled', true);
+		$status.show();
+
+		var fields = { action: 'wafe_export_data', nonce: wafeAdmin.nonce, format: format, type: type };
+		var $form = $('<form>', { method: 'POST', action: wafeAdmin.ajaxUrl, target: '_blank' });
+
+		$.each(fields, function (name, value) {
+			$('<input>', { type: 'hidden', name: name, value: value }).appendTo($form);
+		});
+
+		$form.appendTo('body').trigger('submit').remove();
+
+		setTimeout(function () {
+			$btn.prop('disabled', false);
+			$status.hide();
+		}, 2000);
+	});
+
+	/* ---------------------------------------------------------------------
+	 * Detail modal
+	 * ------------------------------------------------------------------- */
+
+	var $modal = $('#wafe-modal');
+	var $modalTitle = $('#wafe-modal-title');
+	var $modalBody = $('#wafe-modal-body');
+	var lastFocus = null;
+
+	function openModal(title) {
+		lastFocus = document.activeElement;
+		$modalTitle.text(title);
+		$modalBody.empty().append($('<p>').text(strings.loading));
+		$modal.show();
+		$modal.find('.wafe-modal-close').trigger('focus');
+	}
+
+	function closeModal() {
+		$modal.hide();
+		if (lastFocus) {
+			$(lastFocus).trigger('focus');
+		}
+	}
+
+	function showModalError() {
+		$modalTitle.text(strings.errorTitle);
+		$modalBody.empty().append($('<p>').text(strings.loadFailed));
+	}
+
+	/**
+	 * Build a table. Each cell is a string (inserted as text) or a jQuery element.
+	 */
+	function buildTable(headers, rows) {
+		var $table = $('<table class="wp-list-table widefat fixed striped">');
+		var $headRow = $('<tr>');
+		var $tbody = $('<tbody>');
+
+		headers.forEach(function (header) {
+			$('<th>').text(header).appendTo($headRow);
+		});
+		$('<thead>').append($headRow).appendTo($table);
+
+		if (!rows.length) {
+			$('<tr>').append($('<td>').attr('colspan', headers.length).text(strings.noResults)).appendTo($tbody);
+		}
+
+		rows.forEach(function (cells) {
+			var $row = $('<tr>');
+			cells.forEach(function (cell) {
+				var $cell = $('<td>');
+				if (cell instanceof $) {
+					$cell.append(cell);
+				} else {
+					$cell.text(cell);
+				}
+				$row.append($cell);
+			});
+			$tbody.append($row);
+		});
+
+		return $table.append($tbody);
+	}
+
+	$(document).on('click', '.wafe-view-details', function () {
+		openModal(strings.loading);
+
+		request('wafe_get_content_details', { widget_name: String($(this).data('widget')) })
+			.done(function (response) {
+				if (!response || !response.success) {
+					showModalError();
+					return;
+				}
+
+				var rows = response.data.items.map(function (item) {
+					var title = item.url
+						? $('<a>', { href: item.url, target: '_blank', rel: 'noopener noreferrer' }).text(item.title)
+						: item.title;
+					return [title, item.type, String(item.widget_count), item.date];
+				});
+
+				$modalTitle.text(sprintf(strings.contentUsing, response.data.title));
+				$modalBody.empty().append(buildTable([strings.colTitle, strings.colType, strings.colWidgetCount, strings.colDate], rows));
+			})
+			.fail(showModalError);
+	});
+
+	$(document).on('click', '.wafe-view-content-type', function () {
+		openModal(strings.loading);
+
+		request('wafe_get_content_type_widgets', { post_type: String($(this).data('post-type')) })
+			.done(function (response) {
+				if (!response || !response.success) {
+					showModalError();
+					return;
+				}
+
+				var rows = response.data.items.map(function (item) {
+					var $name = $('<span>')
+						.append($('<strong>').text(item.display_name))
+						.append('<br>')
+						.append($('<small>').text(item.name));
+					return [$name, String(item.content_count), String(item.total_usage)];
+				});
+
+				$modalTitle.text(sprintf(strings.widgetsIn, response.data.title));
+				$modalBody.empty().append(buildTable([strings.colWidget, strings.colContentCount, strings.colTotalUsage], rows));
+			})
+			.fail(showModalError);
+	});
+
+	$modal.on('click', '.wafe-modal-close', closeModal);
+
+	$modal.on('click', function (event) {
+		if (event.target === $modal[0]) {
+			closeModal();
+		}
+	});
+
+	$(document).on('keydown', function (event) {
+		if (event.key === 'Escape' && $modal.is(':visible')) {
+			closeModal();
+		}
+	});
+
+	/* ---------------------------------------------------------------------
+	 * Sortable / filterable tables
+	 * ------------------------------------------------------------------- */
+
+	$('.wafe-filter-table').each(function () {
+		var $table = $(this);
+		var $tbody = $table.find('tbody');
+		var $rows = $tbody.children('tr');
+		var $search = $($table.data('search'));
+		var $status = $table.data('status') ? $($table.data('status')) : $();
+		var $sort = $($table.data('sort'));
+		var $order = $($table.data('order'));
+		var $reset = $($table.data('reset'));
+		var $empty = $('<tr class="wafe-no-results">')
+			.append($('<td>').attr('colspan', $table.find('thead th').length).text(strings.noResults))
+			.hide()
+			.appendTo($tbody);
+
+		function update() {
+			var term = String($search.val() || '').toLowerCase().trim();
+			var status = $status.length ? $status.val() : 'all';
+			var field = $sort.val();
+			var direction = $order.val() === 'desc' ? -1 : 1;
+
+			var sorted = $rows.get().sort(function (a, b) {
+				var aVal = $(a).data(field);
+				var bVal = $(b).data(field);
+
+				if (typeof aVal === 'number' && typeof bVal === 'number') {
+					return (aVal - bVal) * direction;
+				}
+				return String(aVal).localeCompare(String(bVal)) * direction;
+			});
+
+			var visible = 0;
+			sorted.forEach(function (row) {
+				var $row = $(row);
+				var matches = String($row.data('search-text')).indexOf(term) !== -1 &&
+					(status === 'all' || $row.data('status') === status);
+
+				$row.toggle(matches);
+				if (matches) {
+					visible++;
+				}
+				$tbody.append(row);
+			});
+
+			$empty.toggle(visible === 0).appendTo($tbody);
+
+			$table.find('.wafe-sortable')
+				.removeClass('wafe-sorted-asc wafe-sorted-desc')
+				.removeAttr('aria-sort');
+			$table.find('.wafe-sortable[data-sort="' + field + '"]')
+				.addClass('wafe-sorted-' + $order.val())
+				.attr('aria-sort', direction === 1 ? 'ascending' : 'descending');
+		}
+
+		$search.on('input', update);
+		$status.on('change', update);
+		$sort.on('change', update);
+		$order.on('change', update);
+
+		$reset.on('click', function () {
+			$search.val('');
+			$status.val($status.data('default'));
+			$sort.prop('selectedIndex', 0);
+			$order.val('asc');
+			update();
+		});
+
+		$table.find('.wafe-sortable').on('click', function () {
+			var field = $(this).data('sort');
+
+			if ($sort.val() === field) {
+				$order.val($order.val() === 'asc' ? 'desc' : 'asc');
+			} else {
+				$sort.val(field);
+				$order.val('asc');
+			}
+			update();
+		});
+
+		update();
+	});
+
+	/* ---------------------------------------------------------------------
+	 * Charts
+	 * ------------------------------------------------------------------- */
+
+	function loadChart(canvas) {
+		var $canvas = $(canvas);
+		var key = $canvas.data('chart');
+		var type = $canvas.data('chart-type');
+
+		return request('wafe_get_chart_data', { chart_type: key })
+			.done(function (response) {
+				if (!response || !response.success) {
+					return;
+				}
+
+				if (charts[key + type]) {
+					charts[key + type].destroy();
+				}
+
+				var options = {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {
+							display: type !== 'bar',
+							position: 'bottom',
+							labels: { padding: 20, usePointStyle: true }
+						}
+					}
+				};
+
+				if (type === 'bar') {
+					options.scales = { y: { beginAtZero: true, ticks: { precision: 0 } } };
+				}
+
+				charts[key + type] = new Chart(canvas, { type: type, data: response.data, options: options });
+			});
+	}
+
+	function loadAllCharts() {
+		var $canvases = $('canvas[data-chart]');
+		if (!$canvases.length || typeof Chart === 'undefined') {
+			return $.Deferred().resolve().promise();
+		}
+
+		var $loading = $('#wafe-charts-loading').show();
+		var requests = $canvases.map(function () {
+			return loadChart(this);
+		}).get();
+
+		return $.when.apply($, requests).always(function () {
+			$loading.hide();
+		});
+	}
+
+	$('#wafe-refresh-charts').on('click', function () {
+		var $btn = $(this).prop('disabled', true).text(strings.refreshing);
+
+		loadAllCharts().always(function () {
+			$btn.prop('disabled', false).text(strings.refreshCharts);
+		});
+	});
+
+	loadAllCharts();
 });

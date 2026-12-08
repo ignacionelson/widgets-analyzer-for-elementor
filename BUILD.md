@@ -42,9 +42,11 @@ The plugin uses the following JavaScript dependencies:
 
 ### Available Scripts
 
-- `npm run install-deps`: Install all dependencies
-- `npm run update-chartjs`: Copy the latest Chart.js from node_modules to assets
+- `npm run update-chartjs`: Copy Chart.js from node_modules to `assets/js/chart.js` (and remove its source map reference)
 - `npm run build`: Install dependencies and update Chart.js
+- `npm run zip`: Build `dist/widgets-analyzer-for-elementor-<version>.zip` for WordPress.org
+
+When you update Chart.js, also update `CHARTJS_VERSION` in `includes/class-widgets-analyzer-for-elementor.php` and the version in `readme.txt`.
 
 ## File Structure
 
@@ -74,8 +76,8 @@ widgets-analyzer-for-elementor/
 When distributing the plugin:
 
 1. Run `npm run build` to ensure all dependencies are up to date
-2. The `node_modules/` directory should not be included in the distribution
-3. The `assets/js/chart.js` file should be included in the distribution
+2. Run `npm run zip`. It leaves out everything listed in `.distignore` (`node_modules/`, `package.json`, docs for developers, etc.)
+3. The `assets/js/chart.js` file is included in the zip
 
 ## Troubleshooting
 

@@ -1,60 +1,78 @@
 <?php
 /**
- * Plugin Name: Widgets Analyzer for Elementor
- * Plugin URI: https://github.com/ignacionelson/widgets-analyzer-for-elementor
- * Description: Analyze and track Elementor widgets usage across all content types in your WordPress site. Built with Cursor.
- * Version: 1.0.0
- * Author: Ignacio Nelson
- * Author URI: https://www.subwaydesign.com.ar
- * License: GPL v2 or later
- * Text Domain: widgets-analyzer-for-elementor
- * Domain Path: /languages
+ * Plugin Name:       Widgets Analyzer for Elementor
+ * Plugin URI:        https://github.com/ignacionelson/widgets-analyzer-for-elementor
+ * Description:       Analyze and track Elementor widget usage across all content types in your WordPress site.
+ * Version:           1.0.0
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
+ * Requires Plugins:  elementor
+ * Author:            Ignacio Nelson
+ * Author URI:        https://www.subwaydesign.com.ar
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       widgets-analyzer-for-elementor
+ *
+ * @package Widgets_Analyzer_For_Elementor
  */
 
-// Prevent direct access
-if (!defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-// Define plugin constants
-define('EWA_PLUGIN_FILE', __FILE__);
-define('EWA_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('EWA_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('EWA_PLUGIN_VERSION', '1.0.0');
+define( 'WAFE_PLUGIN_FILE', __FILE__ );
+define( 'WAFE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'WAFE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'WAFE_PLUGIN_VERSION', '1.0.0' );
+define( 'WAFE_DB_VERSION', '1.0.0' );
 
-// Include required files
-require_once EWA_PLUGIN_DIR . 'includes/class-widgets-analyzer-for-elementor.php';
-require_once EWA_PLUGIN_DIR . 'includes/class-ewa-database.php';
-require_once EWA_PLUGIN_DIR . 'includes/class-ewa-analyzer.php';
-require_once EWA_PLUGIN_DIR . 'includes/class-ewa-admin.php';
+require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-database.php';
+require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-analyzer.php';
+require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-admin.php';
+require_once WAFE_PLUGIN_DIR . 'includes/class-widgets-analyzer-for-elementor.php';
 
-// Initialize the plugin
-function ewa_init() {
-    // Check if Elementor is active
-    if (!did_action('elementor/loaded')) {
-        add_action('admin_notices', function() {
-            echo '<div class="notice notice-error"><p>' . 
-                esc_html__('Widgets Analyzer for Elementor requires Elementor to be installed and activated.', 'widgets-analyzer-for-elementor') . 
-                 '</p></div>';
-        });
-        return;
-    }
-    
-    // Initialize the main plugin class
-    new Widgets_Analyzer_For_Elementor();
+/**
+ * Boot the plugin once all plugins are loaded.
+ */
+function wafe_init() {
+	if ( ! did_action( 'elementor/loaded' ) ) {
+		add_action( 'admin_notices', 'wafe_missing_elementor_notice' );
+		return;
+	}
+
+	new Widgets_Analyzer_For_Elementor();
 }
-add_action('plugins_loaded', 'ewa_init');
+add_action( 'plugins_loaded', 'wafe_init' );
 
-// Activation hook
-register_activation_hook(__FILE__, 'ewa_activate');
-function ewa_activate() {
-    require_once EWA_PLUGIN_DIR . 'includes/class-ewa-database.php';
-    $database = new EWA_Database();
-    $database->create_tables();
+/**
+ * Notice shown when Elementor is not active.
+ */
+function wafe_missing_elementor_notice() {
+	if ( ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
+		esc_html__( 'Widgets Analyzer for Elementor requires Elementor. Please install and activate Elementor to use it.', 'widgets-analyzer-for-elementor' )
+	);
 }
 
-// Deactivation hook
-register_deactivation_hook(__FILE__, 'ewa_deactivate');
-function ewa_deactivate() {
-    // Cleanup if needed
-} 
+/**
+ * Create the database table on activation.
+ */
+function wafe_activate() {
+	WAFE_Database::install();
+}
+register_activation_hook( __FILE__, 'wafe_activate' );
+
+/**
+ * Make sure the table exists and is current (covers updates and multisite sub-sites,
+ * where the activation hook only ran on one site).
+ */
+function wafe_maybe_upgrade_db() {
+	if ( get_option( 'wafe_db_version' ) !== WAFE_DB_VERSION ) {
+		WAFE_Database::install();
+	}
+}
+add_action( 'admin_init', 'wafe_maybe_upgrade_db' );

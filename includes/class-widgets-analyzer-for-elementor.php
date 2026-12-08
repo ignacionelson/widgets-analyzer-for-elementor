@@ -1,523 +1,524 @@
 <?php
 /**
- * Main plugin class
+ * Main plugin class: admin menu, assets and AJAX endpoints.
+ *
+ * @package Widgets_Analyzer_For_Elementor
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Wires the plugin into WordPress.
  */
 class Widgets_Analyzer_For_Elementor {
-    
-    /**
-     * Constructor
-     */
-    public function __construct() {
-        $this->init_hooks();
-    }
-    
-    /**
-     * Initialize hooks
-     */
-    private function init_hooks() {
-        add_action('admin_menu', array($this, 'add_admin_menu'));
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
-        add_action('wp_ajax_ewa_analyze_content', array($this, 'ajax_analyze_content'));
-        add_action('wp_ajax_ewa_get_widget_stats', array($this, 'ajax_get_widget_stats'));
-        add_action('wp_ajax_ewa_get_content_details', array($this, 'ajax_get_content_details'));
-        add_action('wp_ajax_ewa_clear_data', array($this, 'ajax_clear_data'));
-        add_action('wp_ajax_ewa_get_content_type_widgets', array($this, 'ajax_get_content_type_widgets'));
-        add_action('wp_ajax_ewa_export_data', array($this, 'ajax_export_data'));
-        add_action('wp_ajax_ewa_get_chart_data', array($this, 'ajax_get_chart_data'));
-    }
-    
-    /**
-     * Add admin menu
-     */
-    public function add_admin_menu() {
-        add_menu_page(
-            __('Widgets Analyzer for Elementor', 'widgets-analyzer-for-elementor'),
-            __('Widgets Analyzer', 'widgets-analyzer-for-elementor'),
-            'manage_options',
-            'widgets-analyzer-for-elementor',
-            array($this, 'admin_page'),
-            'dashicons-chart-area',
-            30
-        );
-    }
-    
-    /**
-     * Enqueue admin scripts and styles
-     */
-    public function enqueue_admin_scripts($hook) {
-        if ($hook !== 'toplevel_page_widgets-analyzer-for-elementor') {
-            return;
-        }
-        
-        // Enqueue Chart.js locally
-        wp_enqueue_script(
-            'chartjs',
-            EWA_PLUGIN_URL . 'assets/js/chart.js',
-            array(),
-            '4.4.0',
-            true
-        );
-        
-        wp_enqueue_script(
-            'ewa-admin-js',
-            EWA_PLUGIN_URL . 'assets/js/admin.js',
-            array('jquery', 'chartjs'),
-            EWA_PLUGIN_VERSION,
-            true
-        );
-        
-        wp_enqueue_style(
-            'ewa-admin-css',
-            EWA_PLUGIN_URL . 'assets/css/admin.css',
-            array(),
-            EWA_PLUGIN_VERSION
-        );
-        
-        wp_localize_script('ewa-admin-js', 'ewa_ajax', array(
-            'ajax_url' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('ewa_nonce'),
-            'strings' => array(
-                'analyzing' => __('Analyzing...', 'widgets-analyzer-for-elementor'),
-                'analysis_complete' => __('Analysis complete!', 'widgets-analyzer-for-elementor'),
-                'error' => __('An error occurred.', 'widgets-analyzer-for-elementor')
-            )
-        ));
-    }
-    
-    /**
-     * Admin page callback
-     */
-    public function admin_page() {
-        $admin = new EWA_Admin();
-        $admin->render_page();
-    }
-    
-    /**
-     * AJAX handler for content analysis
-     */
-    public function ajax_analyze_content() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $analyzer = new EWA_Analyzer();
-        $result = $analyzer->analyze_all_content();
-        
-        wp_send_json_success($result);
-    }
-    
-    /**
-     * AJAX handler for widget statistics
-     */
-    public function ajax_get_widget_stats() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $database = new EWA_Database();
-        $stats = $database->get_widget_statistics();
-        
-        wp_send_json_success($stats);
-    }
-    
-    /**
-     * AJAX handler for content details
-     */
-    public function ajax_get_content_details() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $widget_name = sanitize_text_field($_POST['widget_name']);
-        $database = new EWA_Database();
-        $details = $database->get_content_by_widget($widget_name);
-        
-        wp_send_json_success($details);
-    }
-    
-    /**
-     * AJAX handler for clearing data
-     */
-    public function ajax_clear_data() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $database = new EWA_Database();
-        $database->clear_analysis_data();
-        
-        wp_send_json_success();
-    }
-    
-    /**
-     * AJAX handler for getting content type widgets
-     */
-    public function ajax_get_content_type_widgets() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $post_type = sanitize_text_field($_POST['post_type']);
-        $database = new EWA_Database();
-        $widgets = $database->get_widgets_by_content_type($post_type);
-        
-        wp_send_json_success($widgets);
-    }
-    
-    /**
-     * AJAX handler for exporting data
-     */
-    public function ajax_export_data() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $format = sanitize_text_field($_POST['format']);
-        $type = sanitize_text_field($_POST['type']);
-        
-        $database = new EWA_Database();
-        $analyzer = new EWA_Analyzer();
-        
-        $data = array();
-        $filename = 'ewa-export-' . date('Y-m-d-H-i-s');
-        
-        switch ($type) {
-            case 'all':
-                $data = $database->get_all_analysis_data();
-                $filename .= '-all-data';
-                break;
-            case 'widgets':
-                $data = $database->get_widget_statistics();
-                $filename .= '-widget-statistics';
-                break;
-            case 'content_types':
-                $data = $database->get_content_types_stats();
-                $filename .= '-content-types';
-                break;
-            default:
-                wp_send_json_error(__('Invalid export type.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        if (empty($data)) {
-            wp_send_json_error(__('No data available for export.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        // Process data for export
-        $export_data = $this->process_export_data($data, $type, $analyzer);
-        
-        if ($format === 'csv') {
-            $this->export_as_csv($export_data, $filename);
-        } else {
-            $this->export_as_json($export_data, $filename);
-        }
-    }
-    
-    /**
-     * Process data for export
-     */
-    private function process_export_data($data, $type, $analyzer) {
-        $processed_data = array();
-        
-        switch ($type) {
-            case 'all':
-                foreach ($data as $row) {
-                    $processed_data[] = array(
-                        'post_id' => $row->post_id,
-                        'post_type' => $row->post_type,
-                        'post_title' => $row->post_title,
-                        'widget_name' => $row->widget_name,
-                        'widget_display_name' => $analyzer->get_widget_display_name($row->widget_name),
-                        'widget_count' => $row->widget_count,
-                        'analysis_date' => $row->analysis_date
-                    );
-                }
-                break;
-            case 'widgets':
-                foreach ($data as $row) {
-                    $processed_data[] = array(
-                        'widget_name' => $row->widget_name,
-                        'widget_display_name' => $analyzer->get_widget_display_name($row->widget_name),
-                        'content_count' => $row->content_count,
-                        'total_usage' => $row->total_usage,
-                        'post_types' => $row->post_types
-                    );
-                }
-                break;
-            case 'content_types':
-                foreach ($data as $row) {
-                    $processed_data[] = array(
-                        'post_type' => $row->post_type,
-                        'content_type_display_name' => $analyzer->get_content_type_display_name($row->post_type),
-                        'content_count' => $row->content_count,
-                        'unique_widgets' => $row->unique_widgets,
-                        'total_widgets' => $row->total_widgets
-                    );
-                }
-                break;
-        }
-        
-        return $processed_data;
-    }
-    
-    /**
-     * Export data as CSV
-     */
-    private function export_as_csv($data, $filename) {
-        if (empty($data)) {
-            wp_send_json_error(__('No data to export.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        // Get headers from first row
-        $headers = array_keys($data[0]);
-        
-        // Set headers for CSV download
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '.csv"');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-        
-        // Create output stream
-        $output = fopen('php://output', 'w');
-        
-        // Add BOM for UTF-8
-        fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
-        
-        // Write headers
-        fputcsv($output, $headers);
-        
-        // Write data
-        foreach ($data as $row) {
-            fputcsv($output, $row);
-        }
-        
-        fclose($output);
-        exit;
-    }
-    
-    /**
-     * Export data as JSON
-     */
-    private function export_as_json($data, $filename) {
-        if (empty($data)) {
-            wp_send_json_error(__('No data to export.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $json_data = array(
-            'export_info' => array(
-                'export_date' => current_time('Y-m-d H:i:s'),
-                'total_records' => count($data),
-                'export_type' => 'widgets_analyzer_for_elementor'
-            ),
-            'data' => $data
-        );
-        
-        // Set headers for JSON download
-        header('Content-Type: application/json; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '.json"');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-        
-        echo json_encode($json_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    
-    /**
-     * AJAX handler for chart data
-     */
-    public function ajax_get_chart_data() {
-        check_ajax_referer('ewa_nonce', 'nonce');
-        
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        $chart_type = sanitize_text_field($_POST['chart_type']);
-        $database = new EWA_Database();
-        $analyzer = new EWA_Analyzer();
-        
-        $data = array();
-        
-        switch ($chart_type) {
-            case 'widget_usage':
-                $data = $this->get_widget_usage_chart_data($database, $analyzer);
-                break;
-            case 'content_types':
-                $data = $this->get_content_types_chart_data($database, $analyzer);
-                break;
-            case 'widget_distribution':
-                $data = $this->get_widget_distribution_chart_data($database, $analyzer);
-                break;
-            case 'top_widgets':
-                $data = $this->get_top_widgets_chart_data($database, $analyzer);
-                break;
-            default:
-                wp_send_json_error(__('Invalid chart type.', 'widgets-analyzer-for-elementor'));
-        }
-        
-        wp_send_json_success($data);
-    }
-    
-    /**
-     * Get widget usage chart data
-     */
-    private function get_widget_usage_chart_data($database, $analyzer) {
-        $widget_stats = $database->get_widget_statistics();
-        
-        $labels = array();
-        $data = array();
-        $colors = array();
-        
-        foreach ($widget_stats as $widget) {
-            $labels[] = $analyzer->get_widget_display_name($widget->widget_name);
-            $data[] = $widget->total_usage;
-            $colors[] = $this->get_random_color();
-        }
-        
-        return array(
-            'labels' => $labels,
-            'datasets' => array(
-                array(
-                    'label' => __('Widget Usage', 'widgets-analyzer-for-elementor'),
-                    'data' => $data,
-                    'backgroundColor' => $colors,
-                    'borderColor' => $colors,
-                    'borderWidth' => 1
-                )
-            )
-        );
-    }
-    
-    /**
-     * Get content types chart data
-     */
-    private function get_content_types_chart_data($database, $analyzer) {
-        $content_types_stats = $database->get_content_types_stats();
-        
-        $labels = array();
-        $data = array();
-        $colors = array();
-        
-        foreach ($content_types_stats as $content_type) {
-            $labels[] = $analyzer->get_content_type_display_name($content_type->post_type);
-            $data[] = $content_type->content_count;
-            $colors[] = $this->get_random_color();
-        }
-        
-        return array(
-            'labels' => $labels,
-            'datasets' => array(
-                array(
-                    'label' => __('Content Count', 'widgets-analyzer-for-elementor'),
-                    'data' => $data,
-                    'backgroundColor' => $colors,
-                    'borderColor' => $colors,
-                    'borderWidth' => 1
-                )
-            )
-        );
-    }
-    
-    /**
-     * Get widget distribution chart data
-     */
-    private function get_widget_distribution_chart_data($database, $analyzer) {
-        $widget_stats = $database->get_widget_statistics();
-        
-        // Get top 10 widgets by usage
-        $top_widgets = array_slice($widget_stats, 0, 10);
-        $other_usage = 0;
-        
-        if (count($widget_stats) > 10) {
-            for ($i = 10; $i < count($widget_stats); $i++) {
-                $other_usage += $widget_stats[$i]->total_usage;
-            }
-        }
-        
-        $labels = array();
-        $data = array();
-        $colors = array();
-        
-        foreach ($top_widgets as $widget) {
-            $labels[] = $analyzer->get_widget_display_name($widget->widget_name);
-            $data[] = $widget->total_usage;
-            $colors[] = $this->get_random_color();
-        }
-        
-        if ($other_usage > 0) {
-            $labels[] = __('Others', 'widgets-analyzer-for-elementor');
-            $data[] = $other_usage;
-            $colors[] = '#cccccc';
-        }
-        
-        return array(
-            'labels' => $labels,
-            'datasets' => array(
-                array(
-                    'label' => __('Widget Distribution', 'widgets-analyzer-for-elementor'),
-                    'data' => $data,
-                    'backgroundColor' => $colors,
-                    'borderColor' => $colors,
-                    'borderWidth' => 1
-                )
-            )
-        );
-    }
-    
-    /**
-     * Get top widgets chart data
-     */
-    private function get_top_widgets_chart_data($database, $analyzer) {
-        $widget_stats = $database->get_widget_statistics();
-        
-        // Get top 15 widgets by usage
-        $top_widgets = array_slice($widget_stats, 0, 15);
-        
-        $labels = array();
-        $data = array();
-        $colors = array();
-        
-        foreach ($top_widgets as $widget) {
-            $labels[] = $analyzer->get_widget_display_name($widget->widget_name);
-            $data[] = $widget->total_usage;
-            $colors[] = $this->get_random_color();
-        }
-        
-        return array(
-            'labels' => $labels,
-            'datasets' => array(
-                array(
-                    'label' => __('Top Widgets', 'widgets-analyzer-for-elementor'),
-                    'data' => $data,
-                    'backgroundColor' => $colors,
-                    'borderColor' => $colors,
-                    'borderWidth' => 1
-                )
-            )
-        );
-    }
-    
-    /**
-     * Generate random color for charts
-     */
-    private function get_random_color() {
-        $colors = array(
-            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
-            '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384',
-            '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
-        );
-        
-        return $colors[array_rand($colors)];
-    }
-} 
+
+	/**
+	 * Capability needed to use the plugin.
+	 */
+	const CAPABILITY = 'manage_options';
+
+	/**
+	 * Admin page slug.
+	 */
+	const PAGE_SLUG = 'widgets-analyzer-for-elementor';
+
+	/**
+	 * Nonce action shared by all AJAX requests.
+	 */
+	const NONCE_ACTION = 'wafe_nonce';
+
+	/**
+	 * Version of the bundled Chart.js (assets/js/chart.js).
+	 */
+	const CHARTJS_VERSION = '4.6.3';
+
+	/**
+	 * Hook suffix of the admin page.
+	 *
+	 * @var string
+	 */
+	private $page_hook = '';
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
+
+		add_action( 'wp_ajax_wafe_analyze', array( $this, 'ajax_analyze' ) );
+		add_action( 'wp_ajax_wafe_clear_data', array( $this, 'ajax_clear_data' ) );
+		add_action( 'wp_ajax_wafe_get_content_details', array( $this, 'ajax_get_content_details' ) );
+		add_action( 'wp_ajax_wafe_get_content_type_widgets', array( $this, 'ajax_get_content_type_widgets' ) );
+		add_action( 'wp_ajax_wafe_get_chart_data', array( $this, 'ajax_get_chart_data' ) );
+		add_action( 'wp_ajax_wafe_export_data', array( $this, 'ajax_export_data' ) );
+	}
+
+	/**
+	 * Register the admin page.
+	 */
+	public function add_admin_menu() {
+		$this->page_hook = (string) add_menu_page(
+			__( 'Widgets Analyzer for Elementor', 'widgets-analyzer-for-elementor' ),
+			__( 'Widgets Analyzer', 'widgets-analyzer-for-elementor' ),
+			self::CAPABILITY,
+			self::PAGE_SLUG,
+			array( $this, 'render_admin_page' ),
+			'dashicons-chart-area',
+			30
+		);
+	}
+
+	/**
+	 * Load assets on our admin page only.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public function enqueue_admin_scripts( $hook ) {
+		if ( '' === $this->page_hook || $hook !== $this->page_hook ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'wafe-chartjs',
+			WAFE_PLUGIN_URL . 'assets/js/chart.js',
+			array(),
+			self::CHARTJS_VERSION,
+			true
+		);
+
+		wp_enqueue_script(
+			'wafe-admin',
+			WAFE_PLUGIN_URL . 'assets/js/admin.js',
+			array( 'jquery', 'wafe-chartjs' ),
+			WAFE_PLUGIN_VERSION,
+			true
+		);
+
+		wp_enqueue_style(
+			'wafe-admin',
+			WAFE_PLUGIN_URL . 'assets/css/admin.css',
+			array(),
+			WAFE_PLUGIN_VERSION
+		);
+
+		wp_localize_script(
+			'wafe-admin',
+			'wafeAdmin',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( self::NONCE_ACTION ),
+				'strings' => array(
+					'analyzing'       => __( 'Analyzing...', 'widgets-analyzer-for-elementor' ),
+					/* translators: 1: posts processed so far, 2: total posts. */
+					'progress'        => __( 'Analyzed %1$s of %2$s items...', 'widgets-analyzer-for-elementor' ),
+					'runAnalysis'     => __( 'Run Analysis', 'widgets-analyzer-for-elementor' ),
+					'error'           => __( 'An error occurred. Please try again.', 'widgets-analyzer-for-elementor' ),
+					'confirmClear'    => __( 'Are you sure you want to clear all analysis data?', 'widgets-analyzer-for-elementor' ),
+					'clearing'        => __( 'Clearing...', 'widgets-analyzer-for-elementor' ),
+					'clearData'       => __( 'Clear Data', 'widgets-analyzer-for-elementor' ),
+					'selectExport'    => __( 'Please select both an export format and an export type.', 'widgets-analyzer-for-elementor' ),
+					'loading'         => __( 'Loading...', 'widgets-analyzer-for-elementor' ),
+					'loadFailed'      => __( 'Failed to load the details.', 'widgets-analyzer-for-elementor' ),
+					'errorTitle'      => __( 'Error', 'widgets-analyzer-for-elementor' ),
+					'noResults'       => __( 'No results found.', 'widgets-analyzer-for-elementor' ),
+					/* translators: %s: widget name. */
+					'contentUsing'    => __( 'Content using "%s"', 'widgets-analyzer-for-elementor' ),
+					/* translators: %s: content type name. */
+					'widgetsIn'       => __( 'Widgets used in "%s"', 'widgets-analyzer-for-elementor' ),
+					'colTitle'        => __( 'Content Title', 'widgets-analyzer-for-elementor' ),
+					'colType'         => __( 'Content Type', 'widgets-analyzer-for-elementor' ),
+					'colWidgetCount'  => __( 'Widget Count', 'widgets-analyzer-for-elementor' ),
+					'colDate'         => __( 'Analysis Date', 'widgets-analyzer-for-elementor' ),
+					'colWidget'       => __( 'Widget', 'widgets-analyzer-for-elementor' ),
+					'colContentCount' => __( 'Content Count', 'widgets-analyzer-for-elementor' ),
+					'colTotalUsage'   => __( 'Total Usage', 'widgets-analyzer-for-elementor' ),
+					'refreshing'      => __( 'Refreshing...', 'widgets-analyzer-for-elementor' ),
+					'refreshCharts'   => __( 'Refresh Charts', 'widgets-analyzer-for-elementor' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Render the admin page.
+	 */
+	public function render_admin_page() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		$admin = new WAFE_Admin();
+		$admin->render_page();
+	}
+
+	/**
+	 * Check the nonce and the user's capability for an AJAX request. Ends the request on failure.
+	 */
+	private function verify_ajax_request() {
+		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'You do not have permission to do this.', 'widgets-analyzer-for-elementor' ) ),
+				403
+			);
+		}
+	}
+
+	/**
+	 * Read a text field from POST. Call only after verify_ajax_request().
+	 *
+	 * @param string $key Field name.
+	 * @return string
+	 */
+	private function post_text( $key ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in verify_ajax_request().
+		return isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+	}
+
+	/**
+	 * Run one analysis batch. The browser calls this repeatedly until done is true.
+	 */
+	public function ajax_analyze() {
+		$this->verify_ajax_request();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in verify_ajax_request().
+		$offset = isset( $_POST['offset'] ) ? absint( wp_unslash( $_POST['offset'] ) ) : 0;
+
+		$analyzer = new WAFE_Analyzer();
+		wp_send_json_success( $analyzer->analyze_batch( $offset ) );
+	}
+
+	/**
+	 * Delete all analysis data.
+	 */
+	public function ajax_clear_data() {
+		$this->verify_ajax_request();
+
+		$database = new WAFE_Database();
+		$database->clear_analysis_data();
+
+		wp_send_json_success();
+	}
+
+	/**
+	 * List the content that uses a widget.
+	 */
+	public function ajax_get_content_details() {
+		$this->verify_ajax_request();
+
+		$widget_name = $this->post_text( 'widget_name' );
+		if ( '' === $widget_name ) {
+			wp_send_json_error( array( 'message' => __( 'Missing widget name.', 'widgets-analyzer-for-elementor' ) ), 400 );
+		}
+
+		$database = new WAFE_Database();
+		$analyzer = new WAFE_Analyzer( $database );
+		$items    = array();
+
+		foreach ( $database->get_content_by_widget( $widget_name ) as $row ) {
+			$edit_url = get_edit_post_link( (int) $row->post_id, 'raw' );
+
+			$items[] = array(
+				'title'        => '' !== $row->post_title ? $row->post_title : __( '(no title)', 'widgets-analyzer-for-elementor' ),
+				'url'          => $edit_url ? $edit_url : '',
+				'type'         => $analyzer->get_content_type_display_name( $row->post_type ),
+				'widget_count' => (int) $row->widget_count,
+				'date'         => WAFE_Admin::format_date( $row->analysis_date ),
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'title' => $analyzer->get_widget_display_name( $widget_name ),
+				'items' => $items,
+			)
+		);
+	}
+
+	/**
+	 * List the widgets used in a post type.
+	 */
+	public function ajax_get_content_type_widgets() {
+		$this->verify_ajax_request();
+
+		$post_type = sanitize_key( $this->post_text( 'post_type' ) );
+		if ( '' === $post_type ) {
+			wp_send_json_error( array( 'message' => __( 'Missing content type.', 'widgets-analyzer-for-elementor' ) ), 400 );
+		}
+
+		$database = new WAFE_Database();
+		$analyzer = new WAFE_Analyzer( $database );
+		$items    = array();
+
+		foreach ( $database->get_widgets_by_content_type( $post_type ) as $row ) {
+			$items[] = array(
+				'name'          => $row->widget_name,
+				'display_name'  => $analyzer->get_widget_display_name( $row->widget_name ),
+				'content_count' => (int) $row->content_count,
+				'total_usage'   => (int) $row->total_usage,
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'title' => $analyzer->get_content_type_display_name( $post_type ),
+				'items' => $items,
+			)
+		);
+	}
+
+	/**
+	 * Data for one chart.
+	 */
+	public function ajax_get_chart_data() {
+		$this->verify_ajax_request();
+
+		$database = new WAFE_Database();
+		$analyzer = new WAFE_Analyzer( $database );
+
+		switch ( $this->post_text( 'chart_type' ) ) {
+			case 'widget_usage':
+				$rows   = $database->get_widget_statistics();
+				$labels = array();
+				$values = array();
+				foreach ( $rows as $row ) {
+					$labels[] = $analyzer->get_widget_display_name( $row->widget_name );
+					$values[] = (int) $row->total_usage;
+				}
+				$data = $this->build_chart_data( $labels, $values, __( 'Widget Usage', 'widgets-analyzer-for-elementor' ) );
+				break;
+
+			case 'content_types':
+				$labels = array();
+				$values = array();
+				foreach ( $database->get_content_types_stats() as $row ) {
+					$labels[] = $analyzer->get_content_type_display_name( $row->post_type );
+					$values[] = (int) $row->content_count;
+				}
+				$data = $this->build_chart_data( $labels, $values, __( 'Content Count', 'widgets-analyzer-for-elementor' ) );
+				break;
+
+			case 'widget_distribution':
+				$rows   = $database->get_widget_statistics();
+				$labels = array();
+				$values = array();
+				foreach ( array_slice( $rows, 0, 10 ) as $row ) {
+					$labels[] = $analyzer->get_widget_display_name( $row->widget_name );
+					$values[] = (int) $row->total_usage;
+				}
+				$other = 0;
+				foreach ( array_slice( $rows, 10 ) as $row ) {
+					$other += (int) $row->total_usage;
+				}
+				if ( $other > 0 ) {
+					$labels[] = __( 'Others', 'widgets-analyzer-for-elementor' );
+					$values[] = $other;
+				}
+				$data = $this->build_chart_data( $labels, $values, __( 'Widget Distribution', 'widgets-analyzer-for-elementor' ) );
+				break;
+
+			case 'top_widgets':
+				$labels = array();
+				$values = array();
+				foreach ( array_slice( $database->get_widget_statistics(), 0, 15 ) as $row ) {
+					$labels[] = $analyzer->get_widget_display_name( $row->widget_name );
+					$values[] = (int) $row->total_usage;
+				}
+				$data = $this->build_chart_data( $labels, $values, __( 'Top Widgets', 'widgets-analyzer-for-elementor' ) );
+				break;
+
+			default:
+				wp_send_json_error( array( 'message' => __( 'Invalid chart type.', 'widgets-analyzer-for-elementor' ) ), 400 );
+		}
+
+		wp_send_json_success( $data );
+	}
+
+	/**
+	 * Build a Chart.js data object with one dataset.
+	 *
+	 * @param string[] $labels Labels.
+	 * @param int[]    $values Values.
+	 * @param string   $label  Dataset label.
+	 * @return array
+	 */
+	private function build_chart_data( array $labels, array $values, $label ) {
+		$palette = array( '#2271b1', '#d63638', '#00a32a', '#dba617', '#8c5fc4', '#e26f56', '#3fa6a0', '#c74a8b', '#6b7a8f', '#9ec23d' );
+		$colors  = array();
+
+		foreach ( array_keys( $values ) as $i ) {
+			$colors[] = $palette[ $i % count( $palette ) ];
+		}
+
+		return array(
+			'labels'   => $labels,
+			'datasets' => array(
+				array(
+					'label'           => $label,
+					'data'            => $values,
+					'backgroundColor' => $colors,
+					'borderColor'     => $colors,
+					'borderWidth'     => 1,
+				),
+			),
+		);
+	}
+
+	/**
+	 * Download the analysis data as CSV or JSON.
+	 *
+	 * This request is a normal form submit (opens in a new tab), so errors use wp_die() rather than JSON.
+	 */
+	public function ajax_export_data() {
+		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'widgets-analyzer-for-elementor' ), 403 );
+		}
+
+		$format = $this->post_text( 'format' );
+		$type   = $this->post_text( 'type' );
+
+		if ( ! in_array( $format, array( 'csv', 'json' ), true ) || ! in_array( $type, array( 'all', 'widgets', 'content_types' ), true ) ) {
+			wp_die( esc_html__( 'Invalid export options.', 'widgets-analyzer-for-elementor' ), 400 );
+		}
+
+		$database = new WAFE_Database();
+		$analyzer = new WAFE_Analyzer( $database );
+		$rows     = $this->get_export_rows( $type, $database, $analyzer );
+
+		if ( empty( $rows ) ) {
+			wp_die( esc_html__( 'No data available for export. Please run the analysis first.', 'widgets-analyzer-for-elementor' ) );
+		}
+
+		$filename = sprintf( 'widgets-analyzer-%s-%s', str_replace( '_', '-', $type ), gmdate( 'Y-m-d-His' ) );
+
+		if ( 'csv' === $format ) {
+			$this->send_csv( $rows, $filename );
+		}
+
+		$this->send_json( $rows, $filename );
+	}
+
+	/**
+	 * Rows to export, as arrays.
+	 *
+	 * @param string        $type     all|widgets|content_types.
+	 * @param WAFE_Database $database Database layer.
+	 * @param WAFE_Analyzer $analyzer Analyzer (for display names).
+	 * @return array[]
+	 */
+	private function get_export_rows( $type, $database, $analyzer ) {
+		$rows = array();
+
+		switch ( $type ) {
+			case 'all':
+				foreach ( $database->get_all_analysis_data() as $row ) {
+					$rows[] = array(
+						'post_id'             => (int) $row->post_id,
+						'post_type'           => $row->post_type,
+						'post_title'          => $row->post_title,
+						'widget_name'         => $row->widget_name,
+						'widget_display_name' => $analyzer->get_widget_display_name( $row->widget_name ),
+						'widget_count'        => (int) $row->widget_count,
+						'analysis_date_gmt'   => $row->analysis_date,
+					);
+				}
+				break;
+
+			case 'widgets':
+				foreach ( $database->get_widget_statistics() as $row ) {
+					$rows[] = array(
+						'widget_name'         => $row->widget_name,
+						'widget_display_name' => $analyzer->get_widget_display_name( $row->widget_name ),
+						'content_count'       => (int) $row->content_count,
+						'total_usage'         => (int) $row->total_usage,
+						'post_types'          => $row->post_types,
+					);
+				}
+				break;
+
+			case 'content_types':
+				foreach ( $database->get_content_types_stats() as $row ) {
+					$rows[] = array(
+						'post_type'                 => $row->post_type,
+						'content_type_display_name' => $analyzer->get_content_type_display_name( $row->post_type ),
+						'content_count'             => (int) $row->content_count,
+						'unique_widgets'            => (int) $row->unique_widgets,
+						'total_widgets'             => (int) $row->total_widgets,
+					);
+				}
+				break;
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * Send rows as a CSV download and end the request.
+	 *
+	 * @param array[] $rows     Rows.
+	 * @param string  $filename File name without extension.
+	 */
+	private function send_csv( array $rows, $filename ) {
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '.csv"' );
+
+		// Writing to the PHP output stream, not to the file system.
+		$output = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+
+		// UTF-8 BOM so Excel detects the encoding.
+		fwrite( $output, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
+		fputcsv( $output, array_keys( $rows[0] ), ',', '"', '\\' );
+		foreach ( $rows as $row ) {
+			fputcsv( $output, array_map( array( $this, 'csv_safe' ), $row ), ',', '"', '\\' );
+		}
+
+		fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		exit;
+	}
+
+	/**
+	 * Stop spreadsheet apps from running cell values as formulas (CSV injection).
+	 *
+	 * @param mixed $value Cell value.
+	 * @return mixed
+	 */
+	private function csv_safe( $value ) {
+		if ( is_string( $value ) && '' !== $value && in_array( $value[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+			return "'" . $value;
+		}
+		return $value;
+	}
+
+	/**
+	 * Send rows as a JSON download and end the request.
+	 *
+	 * @param array[] $rows     Rows.
+	 * @param string  $filename File name without extension.
+	 */
+	private function send_json( array $rows, $filename ) {
+		nocache_headers();
+		header( 'Content-Disposition: attachment; filename="' . $filename . '.json"' );
+
+		wp_send_json(
+			array(
+				'export_info' => array(
+					'plugin'         => 'widgets-analyzer-for-elementor',
+					'plugin_version' => WAFE_PLUGIN_VERSION,
+					'export_date'    => gmdate( 'c' ),
+					'total_records'  => count( $rows ),
+				),
+				'data'        => $rows,
+			),
+			null,
+			JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+		);
+	}
+}

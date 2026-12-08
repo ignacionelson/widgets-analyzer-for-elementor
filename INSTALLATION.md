@@ -12,14 +12,14 @@
 
 3. **Activate the Plugin**
    - Go to WordPress Admin → Plugins → Installed Plugins
-   - Find "Elementor Widgets Analyzer"
+   - Find "Widgets Analyzer for Elementor"
    - Click "Activate"
 
 ## Method 2: ZIP Upload
 
 1. **Create ZIP File**
-   - Zip the `widgets-analyzer-for-elementor` folder
-   - Name it `widgets-analyzer-for-elementor.zip`
+   - Run `npm run zip` in the plugin folder
+   - The zip is created in `dist/`, without development files
 
 2. **Upload via WordPress**
    - Go to WordPress Admin → Plugins → Add New
@@ -41,7 +41,7 @@
 
 ## Requirements
 
-- WordPress 5.0+
+- WordPress 6.2+
 - Elementor plugin (must be active)
 - PHP 7.4+
 - Administrator privileges

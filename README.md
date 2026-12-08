@@ -60,10 +60,11 @@ A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage
    npm run update-chartjs
    ```
 
-3. **Build for Distribution**
+3. **Build a zip for WordPress.org**
    ```bash
-   npm run build
+   npm run zip
    ```
+   This creates `dist/widgets-analyzer-for-elementor-<version>.zip` without the development files listed in `.distignore`.
 
 **Note**: The plugin includes Chart.js locally to comply with WordPress plugin guidelines. Use `npm run update-chartjs` to update the local Chart.js file after updating dependencies.
 
@@ -77,8 +78,8 @@ A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage
 
 2. **Run Analysis**
    - Click the **"Run Analysis"** button
-   - The plugin will scan all your content
-   - Progress will be shown with an animated progress bar
+   - The plugin scans your content in batches of 50 items
+   - A progress bar shows how many items have been analyzed
    - Results will be stored in a custom database table
 
 3. **View Results**
@@ -110,34 +111,37 @@ A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage
 
 ## Database Structure
 
-The plugin creates a custom table `{prefix}_ewa_widget_analysis` with the following structure:
+The plugin creates a custom table `{prefix}wafe_widget_analysis`, with one row per (post, widget type):
 
 ```sql
-CREATE TABLE {prefix}_ewa_widget_analysis (
-    id bigint(20) NOT NULL AUTO_INCREMENT,
-    post_id bigint(20) NOT NULL,
+CREATE TABLE {prefix}wafe_widget_analysis (
+    id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+    post_id bigint(20) unsigned NOT NULL,
     post_type varchar(50) NOT NULL,
-    post_title varchar(255) NOT NULL,
+    post_title varchar(255) NOT NULL DEFAULT '',
     widget_name varchar(100) NOT NULL,
-    widget_count int(11) DEFAULT 1,
-    analysis_date datetime DEFAULT CURRENT_TIMESTAMP,
+    widget_count int(11) unsigned NOT NULL DEFAULT 1,
+    analysis_date datetime NOT NULL, -- GMT
     PRIMARY KEY (id)
 );
 ```
 
+The table and the `wafe_db_version` option are removed when the plugin is deleted (`uninstall.php`).
+
 ## Requirements
 
-- **WordPress**: 5.0 or higher
-- **Elementor**: Any version (plugin checks for Elementor activation)
+- **WordPress**: 6.2 or higher
+- **Elementor**: Any recent version (declared with the `Requires Plugins` header)
 - **PHP**: 7.4 or higher
 - **MySQL**: 5.6 or higher
 
 ## Security
 
-- All AJAX requests are protected with nonces
-- User capability checks for admin functions
-- Data sanitization and validation
-- SQL prepared statements to prevent injection
+- All AJAX requests are protected with nonces and a `manage_options` capability check
+- Input is unslashed, sanitized and validated against allowed values
+- All SQL goes through `$wpdb->prepare()` (table names use `%i`)
+- Data from user content (post titles, widget names) is inserted in the admin page as text, never as HTML
+- CSV exports are protected against spreadsheet formula injection
 
 ## Troubleshooting
 
@@ -171,7 +175,7 @@ For support and feature requests, please contact the plugin developer.
 - Responsive design
 - Security features and data validation
 - **Export functionality**: Export analysis data in CSV and JSON formats
-- **Charts and graphs**: Interactive visualizations using Chart.js (loaded locally)
+- **Charts and graphs**: Interactive visualizations using Chart.js 4.6.3 (loaded locally)
   - Widget usage bar charts
   - Content types doughnut charts
   - Widget distribution pie charts
@@ -186,7 +190,6 @@ For support and feature requests, please contact the plugin developer.
   - Responsive filter layout
 - **Enhanced user experience**:
   - Client-side filtering and sorting for instant results
-  - Debug logging for troubleshooting
   - Improved responsive design for mobile devices
   - Better visual feedback for sorting states
 

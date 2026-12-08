@@ -1,57 +1,93 @@
 === Widgets Analyzer for Elementor ===
 Contributors: subwaydesign
-Donate link: https://github.com/ignacionelson/widgets-analyzer-for-elementor
-Tags: wordpress, plugin, elementor, widgets, analyzer
-Requires at least: 5.0
-Tested up to: 6.8
+Tags: elementor, widgets, analytics, audit, page builder
+Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 7.4
+Requires Plugins: elementor
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage across all content types in your WordPress site.
+See which Elementor widgets your site uses, where they are used, and which installed widgets are never used.
 
 == Description ==
 
-This plugin provides a comprehensive analysis of Elementor widget usage on your WordPress website. It helps you understand which widgets are most frequently used, where they are located, and provides insights into your overall page building patterns.
+Widgets Analyzer for Elementor scans the Elementor content of your site and shows which widgets are used, how often, and on which pages, posts, templates and custom post types.
 
-Key Features:
+It is useful when you want to:
 
-*   **Widget Usage Analysis:** Get a detailed breakdown of every Elementor widget used across your site.
-*   **Usage Counts:** See how many times each widget is used.
-*   **Content-Specific Analysis:** Filter widget usage by post type (e.g., pages, posts, custom post types).
-*   **Visual Charts:** View interactive charts that visualize widget distribution.
-*   **Dashboard Widget:** See a summary of widget usage directly on your WordPress dashboard.
+* Find widgets you never use, so you can disable them or remove the add-on that provides them.
+* Find every page that uses a given widget before you change or remove it.
+* Understand how a site was built when you take over a project.
 
-Whether you're a developer looking to optimize your site, or a site owner curious about your content, Widgets Analyzer for Elementor provides the tools you need to gain valuable insights into your Elementor-built pages.
+= Features =
+
+* **Widget statistics:** every widget found, with the number of items that use it and the total number of instances.
+* **Unused widgets:** compare the widgets in your content with all the widgets registered in Elementor, including Elementor Pro and third-party add-ons.
+* **Content types:** a breakdown per post type (pages, posts, Elementor templates, custom post types).
+* **Details:** see every item that uses a widget, with a link to edit it.
+* **Charts:** bar, pie and doughnut charts of widget usage.
+* **Export:** download the results as CSV or JSON.
+* **Search, sort and filter** in every table.
+
+The analysis runs in small batches from your browser, so it also works on large sites.
+
+= What is analyzed =
+
+Published content that is edited with Elementor, in all public post types plus Elementor templates. Developers can change the list of post types with the `wafe_post_types` filter.
+
+= Privacy =
+
+This plugin does not send any data to external services and does not track users. Analysis results are stored in a database table on your own site, and are deleted when you delete the plugin.
+
+= Source code and libraries =
+
+The full source code is available on GitHub: https://github.com/ignacionelson/widgets-analyzer-for-elementor
+
+This plugin includes [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT license) in `assets/js/chart.js`. That file is the official minified build from npm. Its readable source is at https://github.com/chartjs/Chart.js. To update it, run `npm run build` in the plugin folder (see BUILD.md in the GitHub repository).
 
 == Installation ==
 
-1.  Upload the plugin files to the `/wp-content/plugins/widgets-analyzer-for-elementor` directory, or install the plugin through the WordPress plugins screen directly.
-2.  Activate the plugin through the 'Plugins' screen in WordPress.
-3.  Navigate to the 'Elementor > Widgets Analyzer' menu in your WordPress admin to view the analysis.
+1. Install and activate Elementor.
+2. Upload the plugin to the `/wp-content/plugins/widgets-analyzer-for-elementor` folder, or install it from the Plugins screen in WordPress.
+3. Activate the plugin from the Plugins screen.
+4. Go to **Widgets Analyzer** in the admin menu and click **Run Analysis**.
 
 == Frequently Asked Questions ==
 
-= Does this plugin work with Elementor Pro? =
+= Does it work with Elementor Pro and third-party widget add-ons? =
 
-Yes, the plugin analyzes usage for both core Elementor widgets and Elementor Pro widgets.
+Yes. Any widget registered in Elementor is listed, and any widget found in your content is counted.
 
 = Will this plugin slow down my site? =
 
-The analysis is done in the WordPress admin and does not impact the performance of your live site for visitors.
+No. The plugin only runs in the admin area, and only when you run an analysis. It adds nothing to the front end of your site.
+
+= Which content is included? =
+
+Published items that are edited with Elementor. Drafts, private items and items not built with Elementor are not included.
+
+= Are the results updated automatically? =
+
+No. Run the analysis again after you make changes to your content. Each run replaces the previous results.
+
+= Who can use it? =
+
+Only users with the `manage_options` capability (administrators).
 
 == Screenshots ==
 
-1.  The main widget analysis dashboard.
-2.  Widget usage chart.
+1. Dashboard with summary cards and the overview chart.
+2. Widget statistics, with used and unused widgets.
+3. Charts tab.
 
 == Changelog ==
 
 = 1.0.0 =
-*   Initial release.
+* Initial release.
 
 == Upgrade Notice ==
 
 = 1.0.0 =
-*   The initial release of the Widgets Analyzer for Elementor plugin.
+Initial release.
