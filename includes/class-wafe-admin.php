@@ -2,7 +2,7 @@
 /**
  * Admin page rendering.
  *
- * @package Widgets_Analyzer_For_Elementor
+ * @package Widgetoscope
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,11 +43,11 @@ class WAFE_Admin {
 	 */
 	private function get_tabs() {
 		return array(
-			'dashboard'     => __( 'Dashboard', 'widgets-analyzer-for-elementor' ),
-			'widgets'       => __( 'Widget Statistics', 'widgets-analyzer-for-elementor' ),
-			'content-types' => __( 'Content Types', 'widgets-analyzer-for-elementor' ),
-			'charts'        => __( 'Charts & Graphs', 'widgets-analyzer-for-elementor' ),
-			'export'        => __( 'Export Data', 'widgets-analyzer-for-elementor' ),
+			'dashboard'     => __( 'Dashboard', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'widgets'       => __( 'Widget Statistics', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'content-types' => __( 'Content Types', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'charts'        => __( 'Charts & Graphs', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'export'        => __( 'Export Data', 'widgetoscope-widget-usage-audit-for-elementor' ),
 		);
 	}
 
@@ -102,7 +102,7 @@ class WAFE_Admin {
 		$has_data = $this->database->has_analysis_data();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Widgets Analyzer for Elementor', 'widgets-analyzer-for-elementor' ); ?></h1>
+			<h1><?php esc_html_e( 'Widgetoscope – Widget Usage Audit for Elementor', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h1>
 
 			<nav class="nav-tab-wrapper">
 				<?php foreach ( $tabs as $slug => $label ) : ?>
@@ -139,7 +139,7 @@ class WAFE_Admin {
 
 		<div id="wafe-modal" class="wafe-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="wafe-modal-title">
 			<div class="wafe-modal-content">
-				<button type="button" class="wafe-modal-close" aria-label="<?php esc_attr_e( 'Close', 'widgets-analyzer-for-elementor' ); ?>">&times;</button>
+				<button type="button" class="wafe-modal-close" aria-label="<?php esc_attr_e( 'Close', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>">&times;</button>
 				<h3 id="wafe-modal-title"></h3>
 				<div id="wafe-modal-body"></div>
 			</div>
@@ -155,10 +155,10 @@ class WAFE_Admin {
 	private function render_dashboard_tab( $has_data ) {
 		$summary = $this->database->get_analysis_summary();
 		$cards   = array(
-			'total_content'   => __( 'Total Content Analyzed', 'widgets-analyzer-for-elementor' ),
-			'total_widgets'   => __( 'Unique Widgets Found', 'widgets-analyzer-for-elementor' ),
-			'total_instances' => __( 'Total Widget Instances', 'widgets-analyzer-for-elementor' ),
-			'content_types'   => __( 'Content Types', 'widgets-analyzer-for-elementor' ),
+			'total_content'   => __( 'Total Content Analyzed', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'total_widgets'   => __( 'Unique Widgets Found', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'total_instances' => __( 'Total Widget Instances', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			'content_types'   => __( 'Content Types', 'widgetoscope-widget-usage-audit-for-elementor' ),
 		);
 		?>
 		<div class="wafe-dashboard">
@@ -173,14 +173,14 @@ class WAFE_Admin {
 
 			<div class="wafe-actions">
 				<button type="button" id="wafe-analyze-btn" class="button button-primary button-large">
-					<?php esc_html_e( 'Run Analysis', 'widgets-analyzer-for-elementor' ); ?>
+					<?php esc_html_e( 'Run Analysis', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 				</button>
 				<?php if ( $has_data ) : ?>
 					<button type="button" id="wafe-clear-btn" class="button button-secondary button-large">
-						<?php esc_html_e( 'Clear Data', 'widgets-analyzer-for-elementor' ); ?>
+						<?php esc_html_e( 'Clear Data', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 					</button>
 					<a href="<?php echo esc_url( $this->tab_url( 'export' ) ); ?>" class="button button-secondary button-large">
-						<?php esc_html_e( 'Export Data', 'widgets-analyzer-for-elementor' ); ?>
+						<?php esc_html_e( 'Export Data', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 					</a>
 				<?php endif; ?>
 			</div>
@@ -189,7 +189,7 @@ class WAFE_Admin {
 				<div class="wafe-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 					<div class="wafe-progress-fill"></div>
 				</div>
-				<div class="wafe-progress-text" aria-live="polite"><?php esc_html_e( 'Analyzing content...', 'widgets-analyzer-for-elementor' ); ?></div>
+				<div class="wafe-progress-text" aria-live="polite"><?php esc_html_e( 'Analyzing content...', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></div>
 			</div>
 
 			<?php if ( $has_data && $summary['last_analysis'] ) : ?>
@@ -198,7 +198,7 @@ class WAFE_Admin {
 						<?php
 						printf(
 							/* translators: %s: date and time of the last analysis. */
-							esc_html__( 'Last analysis: %s', 'widgets-analyzer-for-elementor' ),
+							esc_html__( 'Last analysis: %s', 'widgetoscope-widget-usage-audit-for-elementor' ),
 							'<strong>' . esc_html( self::format_date( $summary['last_analysis'] ) ) . '</strong>'
 						);
 						?>
@@ -208,13 +208,13 @@ class WAFE_Admin {
 
 			<?php if ( $has_data ) : ?>
 				<div class="wafe-dashboard-chart">
-					<h3><?php esc_html_e( 'Quick Overview Chart', 'widgets-analyzer-for-elementor' ); ?></h3>
+					<h3><?php esc_html_e( 'Quick Overview Chart', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h3>
 					<div class="wafe-chart-wrapper" style="height: 250px;">
 						<canvas id="wafe-dashboard-overview-chart" data-chart="top_widgets" data-chart-type="bar"></canvas>
 					</div>
 				</div>
 			<?php else : ?>
-				<p class="wafe-empty"><?php esc_html_e( 'No analysis data yet. Click "Run Analysis" to scan your Elementor content.', 'widgets-analyzer-for-elementor' ); ?></p>
+				<p class="wafe-empty"><?php esc_html_e( 'No analysis data yet. Click "Run Analysis" to scan your Elementor content.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></p>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -254,37 +254,37 @@ class WAFE_Admin {
 		}
 		?>
 		<div class="wafe-widgets-tab">
-			<h2><?php esc_html_e( 'Widget Usage Statistics', 'widgets-analyzer-for-elementor' ); ?></h2>
+			<h2><?php esc_html_e( 'Widget Usage Statistics', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h2>
 
 			<?php if ( empty( $widgets ) ) : ?>
-				<p><?php esc_html_e( 'No Elementor widgets found. Please run the analysis first.', 'widgets-analyzer-for-elementor' ); ?></p>
+				<p><?php esc_html_e( 'No Elementor widgets found. Please run the analysis first.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></p>
 			<?php else : ?>
 				<?php if ( ! $has_data ) : ?>
 					<div class="wafe-notice wafe-notice-error">
-						<p><?php esc_html_e( 'No analysis data yet, so every widget is listed as unused. Run the analysis from the Dashboard tab.', 'widgets-analyzer-for-elementor' ); ?></p>
+						<p><?php esc_html_e( 'No analysis data yet, so every widget is listed as unused. Run the analysis from the Dashboard tab.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></p>
 					</div>
 				<?php endif; ?>
 
 				<div class="wafe-filters">
 					<div class="wafe-filter-group">
-						<label for="wafe-widget-search"><?php esc_html_e( 'Search Widgets:', 'widgets-analyzer-for-elementor' ); ?></label>
-						<input type="search" id="wafe-widget-search" placeholder="<?php esc_attr_e( 'Search by widget name...', 'widgets-analyzer-for-elementor' ); ?>" />
+						<label for="wafe-widget-search"><?php esc_html_e( 'Search Widgets:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></label>
+						<input type="search" id="wafe-widget-search" placeholder="<?php esc_attr_e( 'Search by widget name...', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>" />
 					</div>
 					<div class="wafe-filter-group">
-						<label for="wafe-widget-status-filter"><?php esc_html_e( 'Show:', 'widgets-analyzer-for-elementor' ); ?></label>
+						<label for="wafe-widget-status-filter"><?php esc_html_e( 'Show:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></label>
 						<select id="wafe-widget-status-filter" data-default="<?php echo $has_data ? 'used' : 'all'; ?>">
-							<option value="used" <?php selected( $has_data ); ?>><?php esc_html_e( 'Used Widgets', 'widgets-analyzer-for-elementor' ); ?></option>
-							<option value="unused"><?php esc_html_e( 'Unused Widgets', 'widgets-analyzer-for-elementor' ); ?></option>
-							<option value="all" <?php selected( ! $has_data ); ?>><?php esc_html_e( 'All Widgets', 'widgets-analyzer-for-elementor' ); ?></option>
+							<option value="used" <?php selected( $has_data ); ?>><?php esc_html_e( 'Used Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></option>
+							<option value="unused"><?php esc_html_e( 'Unused Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></option>
+							<option value="all" <?php selected( ! $has_data ); ?>><?php esc_html_e( 'All Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></option>
 						</select>
 					</div>
 					<?php
 					$this->render_sort_controls(
 						'wafe-widget',
 						array(
-							'name'          => __( 'Widget Name', 'widgets-analyzer-for-elementor' ),
-							'content_count' => __( 'Content Count', 'widgets-analyzer-for-elementor' ),
-							'total_usage'   => __( 'Total Usage', 'widgets-analyzer-for-elementor' ),
+							'name'          => __( 'Widget Name', 'widgetoscope-widget-usage-audit-for-elementor' ),
+							'content_count' => __( 'Content Count', 'widgetoscope-widget-usage-audit-for-elementor' ),
+							'total_usage'   => __( 'Total Usage', 'widgetoscope-widget-usage-audit-for-elementor' ),
 						)
 					);
 					?>
@@ -296,11 +296,11 @@ class WAFE_Admin {
 						data-sort="#wafe-widget-sort" data-order="#wafe-widget-order" data-reset="#wafe-widget-reset-filters">
 						<thead>
 							<tr>
-								<th class="wafe-sortable" data-sort="name"><?php esc_html_e( 'Widget', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th class="wafe-sortable" data-sort="content_count"><?php esc_html_e( 'Content Count', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th class="wafe-sortable" data-sort="total_usage"><?php esc_html_e( 'Total Usage', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th><?php esc_html_e( 'Content Types', 'widgets-analyzer-for-elementor' ); ?></th>
-								<th><?php esc_html_e( 'Actions', 'widgets-analyzer-for-elementor' ); ?></th>
+								<th class="wafe-sortable" data-sort="name"><?php esc_html_e( 'Widget', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th class="wafe-sortable" data-sort="content_count"><?php esc_html_e( 'Content Count', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th class="wafe-sortable" data-sort="total_usage"><?php esc_html_e( 'Total Usage', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th><?php esc_html_e( 'Content Types', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></th>
+								<th><?php esc_html_e( 'Actions', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -320,10 +320,10 @@ class WAFE_Admin {
 									<td>
 										<?php if ( 'used' === $widget['status'] ) : ?>
 											<button type="button" class="button button-small wafe-view-details" data-widget="<?php echo esc_attr( $widget['name'] ); ?>">
-												<?php esc_html_e( 'View Details', 'widgets-analyzer-for-elementor' ); ?>
+												<?php esc_html_e( 'View Details', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 											</button>
 										<?php else : ?>
-											<span class="wafe-unused-tag"><?php esc_html_e( 'Unused', 'widgets-analyzer-for-elementor' ); ?></span>
+											<span class="wafe-unused-tag"><?php esc_html_e( 'Unused', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></span>
 										<?php endif; ?>
 									</td>
 								</tr>
@@ -343,24 +343,24 @@ class WAFE_Admin {
 		$stats = $this->database->get_content_types_stats();
 		?>
 		<div class="wafe-content-types-tab">
-			<h2><?php esc_html_e( 'Content Types Analysis', 'widgets-analyzer-for-elementor' ); ?></h2>
+			<h2><?php esc_html_e( 'Content Types Analysis', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h2>
 
 			<?php if ( empty( $stats ) ) : ?>
-				<p><?php esc_html_e( 'No analysis data available. Please run the analysis first.', 'widgets-analyzer-for-elementor' ); ?></p>
+				<p><?php esc_html_e( 'No analysis data available. Please run the analysis first.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></p>
 			<?php else : ?>
 				<div class="wafe-filters">
 					<div class="wafe-filter-group">
-						<label for="wafe-content-type-search"><?php esc_html_e( 'Search Content Types:', 'widgets-analyzer-for-elementor' ); ?></label>
-						<input type="search" id="wafe-content-type-search" placeholder="<?php esc_attr_e( 'Search by content type...', 'widgets-analyzer-for-elementor' ); ?>" />
+						<label for="wafe-content-type-search"><?php esc_html_e( 'Search Content Types:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></label>
+						<input type="search" id="wafe-content-type-search" placeholder="<?php esc_attr_e( 'Search by content type...', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>" />
 					</div>
 					<?php
 					$this->render_sort_controls(
 						'wafe-content-type',
 						array(
-							'name'           => __( 'Content Type', 'widgets-analyzer-for-elementor' ),
-							'content_count'  => __( 'Content Count', 'widgets-analyzer-for-elementor' ),
-							'unique_widgets' => __( 'Unique Widgets', 'widgets-analyzer-for-elementor' ),
-							'total_widgets'  => __( 'Total Widgets', 'widgets-analyzer-for-elementor' ),
+							'name'           => __( 'Content Type', 'widgetoscope-widget-usage-audit-for-elementor' ),
+							'content_count'  => __( 'Content Count', 'widgetoscope-widget-usage-audit-for-elementor' ),
+							'unique_widgets' => __( 'Unique Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ),
+							'total_widgets'  => __( 'Total Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ),
 						)
 					);
 					?>
@@ -372,11 +372,11 @@ class WAFE_Admin {
 						data-sort="#wafe-content-type-sort" data-order="#wafe-content-type-order" data-reset="#wafe-content-type-reset-filters">
 						<thead>
 							<tr>
-								<th class="wafe-sortable" data-sort="name"><?php esc_html_e( 'Content Type', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th class="wafe-sortable" data-sort="content_count"><?php esc_html_e( 'Content Count', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th class="wafe-sortable" data-sort="unique_widgets"><?php esc_html_e( 'Unique Widgets', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th class="wafe-sortable" data-sort="total_widgets"><?php esc_html_e( 'Total Widgets', 'widgets-analyzer-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
-								<th><?php esc_html_e( 'Actions', 'widgets-analyzer-for-elementor' ); ?></th>
+								<th class="wafe-sortable" data-sort="name"><?php esc_html_e( 'Content Type', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th class="wafe-sortable" data-sort="content_count"><?php esc_html_e( 'Content Count', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th class="wafe-sortable" data-sort="unique_widgets"><?php esc_html_e( 'Unique Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th class="wafe-sortable" data-sort="total_widgets"><?php esc_html_e( 'Total Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ); ?> <span class="wafe-sort-indicator"></span></th>
+								<th><?php esc_html_e( 'Actions', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -396,7 +396,7 @@ class WAFE_Admin {
 									<td><?php echo esc_html( number_format_i18n( (int) $row->total_widgets ) ); ?></td>
 									<td>
 										<button type="button" class="button button-small wafe-view-content-type" data-post-type="<?php echo esc_attr( $row->post_type ); ?>">
-											<?php esc_html_e( 'View Widgets', 'widgets-analyzer-for-elementor' ); ?>
+											<?php esc_html_e( 'View Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 										</button>
 									</td>
 								</tr>
@@ -418,7 +418,7 @@ class WAFE_Admin {
 	private function render_sort_controls( $id_prefix, array $fields ) {
 		?>
 		<div class="wafe-filter-group">
-			<label for="<?php echo esc_attr( $id_prefix . '-sort' ); ?>"><?php esc_html_e( 'Sort by:', 'widgets-analyzer-for-elementor' ); ?></label>
+			<label for="<?php echo esc_attr( $id_prefix . '-sort' ); ?>"><?php esc_html_e( 'Sort by:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></label>
 			<select id="<?php echo esc_attr( $id_prefix . '-sort' ); ?>">
 				<?php foreach ( $fields as $value => $label ) : ?>
 					<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
@@ -426,14 +426,14 @@ class WAFE_Admin {
 			</select>
 		</div>
 		<div class="wafe-filter-group">
-			<label for="<?php echo esc_attr( $id_prefix . '-order' ); ?>"><?php esc_html_e( 'Order:', 'widgets-analyzer-for-elementor' ); ?></label>
+			<label for="<?php echo esc_attr( $id_prefix . '-order' ); ?>"><?php esc_html_e( 'Order:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></label>
 			<select id="<?php echo esc_attr( $id_prefix . '-order' ); ?>">
-				<option value="asc"><?php esc_html_e( 'Ascending', 'widgets-analyzer-for-elementor' ); ?></option>
-				<option value="desc"><?php esc_html_e( 'Descending', 'widgets-analyzer-for-elementor' ); ?></option>
+				<option value="asc"><?php esc_html_e( 'Ascending', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></option>
+				<option value="desc"><?php esc_html_e( 'Descending', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></option>
 			</select>
 		</div>
 		<div class="wafe-filter-group">
-			<button type="button" id="<?php echo esc_attr( $id_prefix . '-reset-filters' ); ?>" class="button"><?php esc_html_e( 'Reset Filters', 'widgets-analyzer-for-elementor' ); ?></button>
+			<button type="button" id="<?php echo esc_attr( $id_prefix . '-reset-filters' ); ?>" class="button"><?php esc_html_e( 'Reset Filters', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></button>
 		</div>
 		<?php
 	}
@@ -446,67 +446,67 @@ class WAFE_Admin {
 	private function render_export_tab( $has_data ) {
 		?>
 		<div class="wafe-export-tab">
-			<h2><?php esc_html_e( 'Export Analysis Data', 'widgets-analyzer-for-elementor' ); ?></h2>
+			<h2><?php esc_html_e( 'Export Analysis Data', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h2>
 
 			<?php if ( ! $has_data ) : ?>
 				<div class="wafe-notice wafe-notice-error">
-					<p><?php esc_html_e( 'No analysis data available. Please run the analysis first.', 'widgets-analyzer-for-elementor' ); ?></p>
+					<p><?php esc_html_e( 'No analysis data available. Please run the analysis first.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></p>
 				</div>
 			<?php else : ?>
 				<div class="wafe-export-options">
-					<h3><?php esc_html_e( 'Export Options', 'widgets-analyzer-for-elementor' ); ?></h3>
+					<h3><?php esc_html_e( 'Export Options', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h3>
 
 					<fieldset class="wafe-export-section">
-						<legend><h4><?php esc_html_e( 'Export Format', 'widgets-analyzer-for-elementor' ); ?></h4></legend>
+						<legend><h4><?php esc_html_e( 'Export Format', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h4></legend>
 						<div class="wafe-export-format">
 							<label>
 								<input type="radio" name="wafe_export_format" value="csv" checked>
-								<?php esc_html_e( 'CSV (Comma Separated Values)', 'widgets-analyzer-for-elementor' ); ?>
+								<?php esc_html_e( 'CSV (Comma Separated Values)', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 							</label>
 							<label>
 								<input type="radio" name="wafe_export_format" value="json">
-								<?php esc_html_e( 'JSON (JavaScript Object Notation)', 'widgets-analyzer-for-elementor' ); ?>
+								<?php esc_html_e( 'JSON (JavaScript Object Notation)', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 							</label>
 						</div>
 					</fieldset>
 
 					<fieldset class="wafe-export-section">
-						<legend><h4><?php esc_html_e( 'Export Type', 'widgets-analyzer-for-elementor' ); ?></h4></legend>
+						<legend><h4><?php esc_html_e( 'Export Type', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h4></legend>
 						<div class="wafe-export-type">
 							<label>
 								<input type="radio" name="wafe_export_type" value="all" checked>
-								<?php esc_html_e( 'All Data (Complete analysis results)', 'widgets-analyzer-for-elementor' ); ?>
+								<?php esc_html_e( 'All Data (Complete analysis results)', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 							</label>
 							<label>
 								<input type="radio" name="wafe_export_type" value="widgets">
-								<?php esc_html_e( 'Widget Statistics Only', 'widgets-analyzer-for-elementor' ); ?>
+								<?php esc_html_e( 'Widget Statistics Only', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 							</label>
 							<label>
 								<input type="radio" name="wafe_export_type" value="content_types">
-								<?php esc_html_e( 'Content Types Analysis Only', 'widgets-analyzer-for-elementor' ); ?>
+								<?php esc_html_e( 'Content Types Analysis Only', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 							</label>
 						</div>
 					</fieldset>
 
 					<div class="wafe-export-actions">
 						<button type="button" id="wafe-export-download-btn" class="button button-primary button-large">
-							<?php esc_html_e( 'Download Export', 'widgets-analyzer-for-elementor' ); ?>
+							<?php esc_html_e( 'Download Export', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 						</button>
 						<div id="wafe-export-status" class="wafe-export-status" style="display: none;">
 							<span class="wafe-export-spinner"></span>
-							<span class="wafe-export-text"><?php esc_html_e( 'Preparing export...', 'widgets-analyzer-for-elementor' ); ?></span>
+							<span class="wafe-export-text"><?php esc_html_e( 'Preparing export...', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></span>
 						</div>
 					</div>
 				</div>
 
 				<div class="wafe-export-info">
-					<h4><?php esc_html_e( 'Export Information', 'widgets-analyzer-for-elementor' ); ?></h4>
+					<h4><?php esc_html_e( 'Export Information', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h4>
 					<ul>
-						<li><strong><?php esc_html_e( 'CSV Format:', 'widgets-analyzer-for-elementor' ); ?></strong> <?php esc_html_e( 'Compatible with Excel, Google Sheets, and other spreadsheet applications.', 'widgets-analyzer-for-elementor' ); ?></li>
-						<li><strong><?php esc_html_e( 'JSON Format:', 'widgets-analyzer-for-elementor' ); ?></strong> <?php esc_html_e( 'Suitable for data processing, APIs, and custom applications.', 'widgets-analyzer-for-elementor' ); ?></li>
-						<li><strong><?php esc_html_e( 'All Data:', 'widgets-analyzer-for-elementor' ); ?></strong> <?php esc_html_e( 'Complete analysis results including all content and widget details.', 'widgets-analyzer-for-elementor' ); ?></li>
-						<li><strong><?php esc_html_e( 'Widget Statistics:', 'widgets-analyzer-for-elementor' ); ?></strong> <?php esc_html_e( 'Summary of widget usage across all content types.', 'widgets-analyzer-for-elementor' ); ?></li>
-						<li><strong><?php esc_html_e( 'Content Types:', 'widgets-analyzer-for-elementor' ); ?></strong> <?php esc_html_e( 'Analysis breakdown by post type (posts, pages, custom post types).', 'widgets-analyzer-for-elementor' ); ?></li>
+						<li><strong><?php esc_html_e( 'CSV Format:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></strong> <?php esc_html_e( 'Compatible with Excel, Google Sheets, and other spreadsheet applications.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></li>
+						<li><strong><?php esc_html_e( 'JSON Format:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></strong> <?php esc_html_e( 'Suitable for data processing, APIs, and custom applications.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></li>
+						<li><strong><?php esc_html_e( 'All Data:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></strong> <?php esc_html_e( 'Complete analysis results including all content and widget details.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></li>
+						<li><strong><?php esc_html_e( 'Widget Statistics:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></strong> <?php esc_html_e( 'Summary of widget usage across all content types.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></li>
+						<li><strong><?php esc_html_e( 'Content Types:', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></strong> <?php esc_html_e( 'Analysis breakdown by post type (posts, pages, custom post types).', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></li>
 					</ul>
 				</div>
 			<?php endif; ?>
@@ -521,18 +521,18 @@ class WAFE_Admin {
 	 */
 	private function render_charts_tab( $has_data ) {
 		$charts = array(
-			array( 'widget_usage', 'bar', __( 'Widget Usage Overview', 'widgets-analyzer-for-elementor' ) ),
-			array( 'content_types', 'doughnut', __( 'Content Types Distribution', 'widgets-analyzer-for-elementor' ) ),
-			array( 'widget_distribution', 'pie', __( 'Widget Distribution (Top 10)', 'widgets-analyzer-for-elementor' ) ),
-			array( 'top_widgets', 'bar', __( 'Top 15 Widgets', 'widgets-analyzer-for-elementor' ) ),
+			array( 'widget_usage', 'bar', __( 'Widget Usage Overview', 'widgetoscope-widget-usage-audit-for-elementor' ) ),
+			array( 'content_types', 'doughnut', __( 'Content Types Distribution', 'widgetoscope-widget-usage-audit-for-elementor' ) ),
+			array( 'widget_distribution', 'pie', __( 'Widget Distribution (Top 10)', 'widgetoscope-widget-usage-audit-for-elementor' ) ),
+			array( 'top_widgets', 'bar', __( 'Top 15 Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ) ),
 		);
 		?>
 		<div class="wafe-charts-tab">
-			<h2><?php esc_html_e( 'Charts & Graphs', 'widgets-analyzer-for-elementor' ); ?></h2>
+			<h2><?php esc_html_e( 'Charts & Graphs', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></h2>
 
 			<?php if ( ! $has_data ) : ?>
 				<div class="wafe-notice wafe-notice-error">
-					<p><?php esc_html_e( 'No analysis data available. Please run the analysis first.', 'widgets-analyzer-for-elementor' ); ?></p>
+					<p><?php esc_html_e( 'No analysis data available. Please run the analysis first.', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></p>
 				</div>
 			<?php else : ?>
 				<div class="wafe-charts-container">
@@ -548,11 +548,11 @@ class WAFE_Admin {
 
 				<div class="wafe-charts-controls">
 					<button type="button" id="wafe-refresh-charts" class="button button-secondary">
-						<?php esc_html_e( 'Refresh Charts', 'widgets-analyzer-for-elementor' ); ?>
+						<?php esc_html_e( 'Refresh Charts', 'widgetoscope-widget-usage-audit-for-elementor' ); ?>
 					</button>
 					<div id="wafe-charts-loading" class="wafe-charts-loading" style="display: none;">
 						<span class="wafe-spinner"></span>
-						<span><?php esc_html_e( 'Loading charts...', 'widgets-analyzer-for-elementor' ); ?></span>
+						<span><?php esc_html_e( 'Loading charts...', 'widgetoscope-widget-usage-audit-for-elementor' ); ?></span>
 					</div>
 				</div>
 			<?php endif; ?>

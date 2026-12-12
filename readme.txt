@@ -1,4 +1,4 @@
-=== Widgets Analyzer for Elementor ===
+=== Widgetoscope – Widget Usage Audit for Elementor ===
 Contributors: subwaydesign
 Tags: elementor, widgets, analytics, audit, page builder
 Requires at least: 6.2
@@ -13,7 +13,7 @@ See which Elementor widgets your site uses, where they are used, and which insta
 
 == Description ==
 
-Widgets Analyzer for Elementor scans the Elementor content of your site and shows which widgets are used, how often, and on which pages, posts, templates and custom post types.
+Widgetoscope scans the Elementor content of your site and shows which widgets are used, how often, and on which pages, posts, templates and custom post types.
 
 It is useful when you want to:
 
@@ -33,6 +33,8 @@ It is useful when you want to:
 
 The analysis runs in small batches from your browser, so it also works on large sites.
 
+Widgetoscope is an independent plugin. It is not affiliated with or endorsed by Elementor.
+
 = What is analyzed =
 
 Published content that is edited with Elementor, in all public post types plus Elementor templates. Developers can change the list of post types with the `wafe_post_types` filter.
@@ -50,9 +52,9 @@ This plugin includes [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT license) in
 == Installation ==
 
 1. Install and activate Elementor.
-2. Upload the plugin to the `/wp-content/plugins/widgets-analyzer-for-elementor` folder, or install it from the Plugins screen in WordPress.
+2. Upload the plugin to the `/wp-content/plugins/widgetoscope-widget-usage-audit-for-elementor` folder, or install it from the Plugins screen in WordPress.
 3. Activate the plugin from the Plugins screen.
-4. Go to **Widgets Analyzer** in the admin menu and click **Run Analysis**.
+4. Go to **Widgetoscope** in the admin menu and click **Run Analysis**.
 
 == Frequently Asked Questions ==
 

@@ -2,7 +2,7 @@
 /**
  * Main plugin class: admin menu, assets and AJAX endpoints.
  *
- * @package Widgets_Analyzer_For_Elementor
+ * @package Widgetoscope
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,7 +22,7 @@ class WAFE_Plugin {
 	/**
 	 * Admin page slug.
 	 */
-	const PAGE_SLUG = 'widgets-analyzer-for-elementor';
+	const PAGE_SLUG = 'widgetoscope-widget-usage-audit-for-elementor';
 
 	/**
 	 * Nonce action shared by all AJAX requests.
@@ -61,8 +61,8 @@ class WAFE_Plugin {
 	 */
 	public function add_admin_menu() {
 		$this->page_hook = (string) add_menu_page(
-			__( 'Widgets Analyzer for Elementor', 'widgets-analyzer-for-elementor' ),
-			__( 'Widgets Analyzer', 'widgets-analyzer-for-elementor' ),
+			__( 'Widgetoscope – Widget Usage Audit for Elementor', 'widgetoscope-widget-usage-audit-for-elementor' ),
+			__( 'Widgetoscope', 'widgetoscope-widget-usage-audit-for-elementor' ),
 			self::CAPABILITY,
 			self::PAGE_SLUG,
 			array( $this, 'render_admin_page' ),
@@ -111,32 +111,32 @@ class WAFE_Plugin {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( self::NONCE_ACTION ),
 				'strings' => array(
-					'analyzing'       => __( 'Analyzing...', 'widgets-analyzer-for-elementor' ),
+					'analyzing'       => __( 'Analyzing...', 'widgetoscope-widget-usage-audit-for-elementor' ),
 					/* translators: 1: posts processed so far, 2: total posts. */
-					'progress'        => __( 'Analyzed %1$s of %2$s items...', 'widgets-analyzer-for-elementor' ),
-					'runAnalysis'     => __( 'Run Analysis', 'widgets-analyzer-for-elementor' ),
-					'error'           => __( 'An error occurred. Please try again.', 'widgets-analyzer-for-elementor' ),
-					'confirmClear'    => __( 'Are you sure you want to clear all analysis data?', 'widgets-analyzer-for-elementor' ),
-					'clearing'        => __( 'Clearing...', 'widgets-analyzer-for-elementor' ),
-					'clearData'       => __( 'Clear Data', 'widgets-analyzer-for-elementor' ),
-					'selectExport'    => __( 'Please select both an export format and an export type.', 'widgets-analyzer-for-elementor' ),
-					'loading'         => __( 'Loading...', 'widgets-analyzer-for-elementor' ),
-					'loadFailed'      => __( 'Failed to load the details.', 'widgets-analyzer-for-elementor' ),
-					'errorTitle'      => __( 'Error', 'widgets-analyzer-for-elementor' ),
-					'noResults'       => __( 'No results found.', 'widgets-analyzer-for-elementor' ),
+					'progress'        => __( 'Analyzed %1$s of %2$s items...', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'runAnalysis'     => __( 'Run Analysis', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'error'           => __( 'An error occurred. Please try again.', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'confirmClear'    => __( 'Are you sure you want to clear all analysis data?', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'clearing'        => __( 'Clearing...', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'clearData'       => __( 'Clear Data', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'selectExport'    => __( 'Please select both an export format and an export type.', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'loading'         => __( 'Loading...', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'loadFailed'      => __( 'Failed to load the details.', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'errorTitle'      => __( 'Error', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'noResults'       => __( 'No results found.', 'widgetoscope-widget-usage-audit-for-elementor' ),
 					/* translators: %s: widget name. */
-					'contentUsing'    => __( 'Content using "%s"', 'widgets-analyzer-for-elementor' ),
+					'contentUsing'    => __( 'Content using "%s"', 'widgetoscope-widget-usage-audit-for-elementor' ),
 					/* translators: %s: content type name. */
-					'widgetsIn'       => __( 'Widgets used in "%s"', 'widgets-analyzer-for-elementor' ),
-					'colTitle'        => __( 'Content Title', 'widgets-analyzer-for-elementor' ),
-					'colType'         => __( 'Content Type', 'widgets-analyzer-for-elementor' ),
-					'colWidgetCount'  => __( 'Widget Count', 'widgets-analyzer-for-elementor' ),
-					'colDate'         => __( 'Analysis Date', 'widgets-analyzer-for-elementor' ),
-					'colWidget'       => __( 'Widget', 'widgets-analyzer-for-elementor' ),
-					'colContentCount' => __( 'Content Count', 'widgets-analyzer-for-elementor' ),
-					'colTotalUsage'   => __( 'Total Usage', 'widgets-analyzer-for-elementor' ),
-					'refreshing'      => __( 'Refreshing...', 'widgets-analyzer-for-elementor' ),
-					'refreshCharts'   => __( 'Refresh Charts', 'widgets-analyzer-for-elementor' ),
+					'widgetsIn'       => __( 'Widgets used in "%s"', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colTitle'        => __( 'Content Title', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colType'         => __( 'Content Type', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colWidgetCount'  => __( 'Widget Count', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colDate'         => __( 'Analysis Date', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colWidget'       => __( 'Widget', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colContentCount' => __( 'Content Count', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'colTotalUsage'   => __( 'Total Usage', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'refreshing'      => __( 'Refreshing...', 'widgetoscope-widget-usage-audit-for-elementor' ),
+					'refreshCharts'   => __( 'Refresh Charts', 'widgetoscope-widget-usage-audit-for-elementor' ),
 				),
 			)
 		);
@@ -162,7 +162,7 @@ class WAFE_Plugin {
 
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_send_json_error(
-				array( 'message' => __( 'You do not have permission to do this.', 'widgets-analyzer-for-elementor' ) ),
+				array( 'message' => __( 'You do not have permission to do this.', 'widgetoscope-widget-usage-audit-for-elementor' ) ),
 				403
 			);
 		}
@@ -212,7 +212,7 @@ class WAFE_Plugin {
 
 		$widget_name = $this->post_text( 'widget_name' );
 		if ( '' === $widget_name ) {
-			wp_send_json_error( array( 'message' => __( 'Missing widget name.', 'widgets-analyzer-for-elementor' ) ), 400 );
+			wp_send_json_error( array( 'message' => __( 'Missing widget name.', 'widgetoscope-widget-usage-audit-for-elementor' ) ), 400 );
 		}
 
 		$database = new WAFE_Database();
@@ -223,7 +223,7 @@ class WAFE_Plugin {
 			$edit_url = get_edit_post_link( (int) $row->post_id, 'raw' );
 
 			$items[] = array(
-				'title'        => '' !== $row->post_title ? $row->post_title : __( '(no title)', 'widgets-analyzer-for-elementor' ),
+				'title'        => '' !== $row->post_title ? $row->post_title : __( '(no title)', 'widgetoscope-widget-usage-audit-for-elementor' ),
 				'url'          => $edit_url ? $edit_url : '',
 				'type'         => $analyzer->get_content_type_display_name( $row->post_type ),
 				'widget_count' => (int) $row->widget_count,
@@ -247,7 +247,7 @@ class WAFE_Plugin {
 
 		$post_type = sanitize_key( $this->post_text( 'post_type' ) );
 		if ( '' === $post_type ) {
-			wp_send_json_error( array( 'message' => __( 'Missing content type.', 'widgets-analyzer-for-elementor' ) ), 400 );
+			wp_send_json_error( array( 'message' => __( 'Missing content type.', 'widgetoscope-widget-usage-audit-for-elementor' ) ), 400 );
 		}
 
 		$database = new WAFE_Database();
@@ -289,7 +289,7 @@ class WAFE_Plugin {
 					$labels[] = $analyzer->get_widget_display_name( $row->widget_name );
 					$values[] = (int) $row->total_usage;
 				}
-				$data = $this->build_chart_data( $labels, $values, __( 'Widget Usage', 'widgets-analyzer-for-elementor' ) );
+				$data = $this->build_chart_data( $labels, $values, __( 'Widget Usage', 'widgetoscope-widget-usage-audit-for-elementor' ) );
 				break;
 
 			case 'content_types':
@@ -299,7 +299,7 @@ class WAFE_Plugin {
 					$labels[] = $analyzer->get_content_type_display_name( $row->post_type );
 					$values[] = (int) $row->content_count;
 				}
-				$data = $this->build_chart_data( $labels, $values, __( 'Content Count', 'widgets-analyzer-for-elementor' ) );
+				$data = $this->build_chart_data( $labels, $values, __( 'Content Count', 'widgetoscope-widget-usage-audit-for-elementor' ) );
 				break;
 
 			case 'widget_distribution':
@@ -315,10 +315,10 @@ class WAFE_Plugin {
 					$other += (int) $row->total_usage;
 				}
 				if ( $other > 0 ) {
-					$labels[] = __( 'Others', 'widgets-analyzer-for-elementor' );
+					$labels[] = __( 'Others', 'widgetoscope-widget-usage-audit-for-elementor' );
 					$values[] = $other;
 				}
-				$data = $this->build_chart_data( $labels, $values, __( 'Widget Distribution', 'widgets-analyzer-for-elementor' ) );
+				$data = $this->build_chart_data( $labels, $values, __( 'Widget Distribution', 'widgetoscope-widget-usage-audit-for-elementor' ) );
 				break;
 
 			case 'top_widgets':
@@ -328,11 +328,11 @@ class WAFE_Plugin {
 					$labels[] = $analyzer->get_widget_display_name( $row->widget_name );
 					$values[] = (int) $row->total_usage;
 				}
-				$data = $this->build_chart_data( $labels, $values, __( 'Top Widgets', 'widgets-analyzer-for-elementor' ) );
+				$data = $this->build_chart_data( $labels, $values, __( 'Top Widgets', 'widgetoscope-widget-usage-audit-for-elementor' ) );
 				break;
 
 			default:
-				wp_send_json_error( array( 'message' => __( 'Invalid chart type.', 'widgets-analyzer-for-elementor' ) ), 400 );
+				wp_send_json_error( array( 'message' => __( 'Invalid chart type.', 'widgetoscope-widget-usage-audit-for-elementor' ) ), 400 );
 		}
 
 		wp_send_json_success( $data );
@@ -377,14 +377,14 @@ class WAFE_Plugin {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'widgets-analyzer-for-elementor' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'widgetoscope-widget-usage-audit-for-elementor' ), 403 );
 		}
 
 		$format = $this->post_text( 'format' );
 		$type   = $this->post_text( 'type' );
 
 		if ( ! in_array( $format, array( 'csv', 'json' ), true ) || ! in_array( $type, array( 'all', 'widgets', 'content_types' ), true ) ) {
-			wp_die( esc_html__( 'Invalid export options.', 'widgets-analyzer-for-elementor' ), 400 );
+			wp_die( esc_html__( 'Invalid export options.', 'widgetoscope-widget-usage-audit-for-elementor' ), 400 );
 		}
 
 		$database = new WAFE_Database();
@@ -392,10 +392,10 @@ class WAFE_Plugin {
 		$rows     = $this->get_export_rows( $type, $database, $analyzer );
 
 		if ( empty( $rows ) ) {
-			wp_die( esc_html__( 'No data available for export. Please run the analysis first.', 'widgets-analyzer-for-elementor' ) );
+			wp_die( esc_html__( 'No data available for export. Please run the analysis first.', 'widgetoscope-widget-usage-audit-for-elementor' ) );
 		}
 
-		$filename = sprintf( 'widgets-analyzer-%s-%s', str_replace( '_', '-', $type ), gmdate( 'Y-m-d-His' ) );
+		$filename = sprintf( 'widgetoscope-%s-%s', str_replace( '_', '-', $type ), gmdate( 'Y-m-d-His' ) );
 
 		if ( 'csv' === $format ) {
 			$this->send_csv( $rows, $filename );
@@ -510,7 +510,7 @@ class WAFE_Plugin {
 		wp_send_json(
 			array(
 				'export_info' => array(
-					'plugin'         => 'widgets-analyzer-for-elementor',
+					'plugin'         => 'widgetoscope-widget-usage-audit-for-elementor',
 					'plugin_version' => WAFE_PLUGIN_VERSION,
 					'export_date'    => gmdate( 'c' ),
 					'total_records'  => count( $rows ),

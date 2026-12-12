@@ -2,7 +2,7 @@
 /**
  * Elementor content analyzer.
  *
- * @package Widgets_Analyzer_For_Elementor
+ * @package Widgetoscope
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

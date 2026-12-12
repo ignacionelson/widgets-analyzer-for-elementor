@@ -1,5 +1,5 @@
 /**
- * Widgets Analyzer for Elementor - admin page.
+ * Widgetoscope – Widget Usage Audit for Elementor - admin page.
  *
  * All data from the server is inserted as text (never as HTML), because post
  * titles and widget names come from user content.

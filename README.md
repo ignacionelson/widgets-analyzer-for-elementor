@@ -1,4 +1,4 @@
-# Widgets Analyzer for Elementor
+# Widgetoscope – Widget Usage Audit for Elementor
 
 A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage across all content types in your WordPress site.
 
@@ -35,15 +35,15 @@ A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage
 ### For End Users
 
 1. **Upload the Plugin**
-   - Upload the `widgets-analyzer-for-elementor` folder to your `/wp-content/plugins/` directory
+   - Upload the `widgetoscope-widget-usage-audit-for-elementor` folder to your `/wp-content/plugins/` directory
    - Or zip the folder and upload via WordPress admin
 
 2. **Activate the Plugin**
    - Go to **Plugins** > **Installed Plugins**
-   - Find "Widgets Analyzer for Elementor" and click **Activate**
+   - Find "Widgetoscope – Widget Usage Audit for Elementor" and click **Activate**
 
 3. **Access the Dashboard**
-   - Navigate to **Widgets Analyzer** in your WordPress admin menu
+   - Navigate to **Widgetoscope** in your WordPress admin menu
    - The plugin requires Elementor to be installed and activated
 
 ### For Developers
@@ -64,7 +64,7 @@ A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage
    ```bash
    npm run zip
    ```
-   This creates `dist/widgets-analyzer-for-elementor-<version>.zip` without the development files listed in `.distignore`.
+   This creates `dist/widgetoscope-widget-usage-audit-for-elementor-<version>.zip` without the development files listed in `.distignore`.
 
 **Note**: The plugin includes Chart.js locally to comply with WordPress plugin guidelines. Use `npm run update-chartjs` to update the local Chart.js file after updating dependencies.
 
@@ -73,7 +73,7 @@ A comprehensive WordPress plugin that analyzes and tracks Elementor widget usage
 ### Running Analysis
 
 1. **Access the Dashboard**
-   - Go to **Widgets Analyzer** in your admin menu
+   - Go to **Widgetoscope** in your admin menu
    - You'll see the main dashboard with summary cards
 
 2. **Run Analysis**

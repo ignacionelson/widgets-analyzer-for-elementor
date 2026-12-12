@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Widgets Analyzer for Elementor
+ * Plugin Name:       Widgetoscope – Widget Usage Audit for Elementor
  * Plugin URI:        https://github.com/ignacionelson/widgets-analyzer-for-elementor
  * Description:       Analyze and track Elementor widget usage across all content types in your WordPress site.
  * Version:           1.0.0
@@ -11,9 +11,9 @@
  * Author URI:        https://www.subwaydesign.com.ar
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       widgets-analyzer-for-elementor
+ * Text Domain:       widgetoscope-widget-usage-audit-for-elementor
  *
- * @package Widgets_Analyzer_For_Elementor
+ * @package Widgetoscope
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,7 +54,7 @@ function wafe_missing_elementor_notice() {
 
 	printf(
 		'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
-		esc_html__( 'Widgets Analyzer for Elementor requires Elementor. Please install and activate Elementor to use it.', 'widgets-analyzer-for-elementor' )
+		esc_html__( 'Widgetoscope requires Elementor. Please install and activate Elementor to use it.', 'widgetoscope-widget-usage-audit-for-elementor' )
 	);
 }
 

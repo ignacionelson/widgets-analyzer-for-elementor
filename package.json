@@ -1,5 +1,5 @@
 {
-  "name": "widgets-analyzer-for-elementor",
+  "name": "widgetoscope-widget-usage-audit-for-elementor",
   "version": "1.0.0",
   "description": "Analyze Elementor widget usage across all content types in a WordPress site.",
   "scripts": {

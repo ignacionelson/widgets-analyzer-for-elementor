@@ -1,6 +1,6 @@
 # Build Instructions
 
-This document explains how to build and manage dependencies for the Widgets Analyzer for Elementor plugin.
+This document explains how to build and manage dependencies for the Widgetoscope – Widget Usage Audit for Elementor plugin.
 
 ## Prerequisites
 
@@ -44,14 +44,14 @@ The plugin uses the following JavaScript dependencies:
 
 - `npm run update-chartjs`: Copy Chart.js from node_modules to `assets/js/chart.js` (and remove its source map reference)
 - `npm run build`: Install dependencies and update Chart.js
-- `npm run zip`: Build `dist/widgets-analyzer-for-elementor-<version>.zip` for WordPress.org
+- `npm run zip`: Build `dist/widgetoscope-widget-usage-audit-for-elementor-<version>.zip` for WordPress.org
 
 When you update Chart.js, also update `CHARTJS_VERSION` in `includes/class-wafe-plugin.php` and the version in `readme.txt`.
 
 ## File Structure
 
 ```
-widgets-analyzer-for-elementor/
+widgetoscope-widget-usage-audit-for-elementor/
 ├── assets/
 │   ├── js/
 │   │   ├── admin.js          # Main admin JavaScript

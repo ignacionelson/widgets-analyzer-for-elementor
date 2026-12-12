@@ -2,7 +2,7 @@
 /**
  * Database access for the analysis table.
  *
- * @package Widgets_Analyzer_For_Elementor
+ * @package Widgetoscope
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

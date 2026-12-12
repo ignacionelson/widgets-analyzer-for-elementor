@@ -3,16 +3,16 @@
 ## Method 1: Manual Upload
 
 1. **Download the Plugin**
-   - Download the `widgets-analyzer-for-elementor` folder
+   - Download the `widgetoscope-widget-usage-audit-for-elementor` folder
    - Or copy the entire folder to your computer
 
 2. **Upload to WordPress**
-   - Upload the `widgets-analyzer-for-elementor` folder to `/wp-content/plugins/`
-   - The path should be: `/wp-content/plugins/widgets-analyzer-for-elementor/`
+   - Upload the `widgetoscope-widget-usage-audit-for-elementor` folder to `/wp-content/plugins/`
+   - The path should be: `/wp-content/plugins/widgetoscope-widget-usage-audit-for-elementor/`
 
 3. **Activate the Plugin**
    - Go to WordPress Admin → Plugins → Installed Plugins
-   - Find "Widgets Analyzer for Elementor"
+   - Find "Widgetoscope – Widget Usage Audit for Elementor"
    - Click "Activate"
 
 ## Method 2: ZIP Upload
@@ -31,7 +31,7 @@
 ## First Use
 
 1. **Access the Dashboard**
-   - Look for "Widgets Analyzer" in your WordPress admin menu
+   - Look for "Widgetoscope" in your WordPress admin menu
    - Click to open the dashboard
 
 2. **Run Analysis**

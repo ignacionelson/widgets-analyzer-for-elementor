@@ -2,7 +2,7 @@
 /**
  * Remove the plugin's data when it is deleted from the Plugins screen.
  *
- * @package Widgets_Analyzer_For_Elementor
+ * @package Widgetoscope
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
