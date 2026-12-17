@@ -1,6 +1,6 @@
 {
   "name": "widgetoscope-widget-usage-audit-for-elementor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Analyze Elementor widget usage across all content types in a WordPress site.",
   "scripts": {
     "update-chartjs": "cp node_modules/chart.js/dist/chart.umd.js assets/js/chart.js && sed -i.bak '/sourceMappingURL/d' assets/js/chart.js && rm -f assets/js/chart.js.bak",

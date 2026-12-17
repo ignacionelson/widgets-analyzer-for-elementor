@@ -234,13 +234,15 @@ class WAFE_Admin {
 				'name'          => $row->widget_name,
 				'content_count' => (int) $row->content_count,
 				'total_usage'   => (int) $row->total_usage,
-				'post_types'    => $row->post_types,
+				'post_types'    => implode( ', ', array_map( array( $this->analyzer, 'get_content_type_display_name' ), explode( ', ', $row->post_types ) ) ),
 				'status'        => 'used',
 			);
 		}
 
 		foreach ( $this->analyzer->get_all_registered_widgets() as $name => $widget ) {
-			if ( isset( $widgets[ $name ] ) ) {
+			// Skip Elementor internals (such as "common"), which have no title and are not real widgets.
+			// Everything else is listed, including Pro widgets, so past or possible usage is visible.
+			if ( isset( $widgets[ $name ] ) || '' === trim( (string) $widget->get_title() ) ) {
 				continue;
 			}
 			$widgets[ $name ] = array(

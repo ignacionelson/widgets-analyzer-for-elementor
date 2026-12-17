@@ -166,6 +166,11 @@ For support and feature requests, please contact the plugin developer.
 
 ## Changelog
 
+### Version 1.0.1
+- Elementor internal items (with no name) are no longer listed as unused widgets
+- Content type names instead of internal codes in the widget statistics table
+- Grey "Others" slice in the distribution chart
+
 ### Version 1.0.0
 - Initial release
 - Comprehensive widget analysis

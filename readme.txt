@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,10 +86,18 @@ Only users with the `manage_options` capability (administrators).
 
 == Changelog ==
 
+= 1.0.1 =
+* Elementor's internal items (with no name) are no longer listed as unused widgets.
+* The widget statistics table shows content type names instead of internal codes.
+* The "Others" slice in the distribution chart is now grey.
+
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Small display fixes.
 
 = 1.0.0 =
 Initial release.

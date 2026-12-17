@@ -15,6 +15,8 @@ It targets the WordPress.org plugin directory. A first submission was rejected, 
 - `npm run zip` (`bin/build-zip.sh`) — builds `dist/widgetoscope-widget-usage-audit-for-elementor-<version>.zip`, leaving out everything in `.distignore`. Use this zip for WordPress.org, never a zip of the raw folder.
 - `php -l <file>` / `node --check assets/js/admin.js` — the only checks available. There are no tests or linters; real testing needs a WordPress install with Elementor active.
 
+WordPress.org listing images (icon, banner, screenshots) live in `.wordpress-org/` (sources in `.wordpress-org/source/`). They are excluded from the zip and go in the SVN `assets/` folder, not in `trunk/`. Releases are published by copying the built zip contents to SVN `trunk/` and `tags/<version>/`.
+
 `assets/js/chart.js` is a committed vendored file. Do not edit it by hand. Chart.js must stay local (no CDN), per WordPress.org rules.
 
 ## Architecture

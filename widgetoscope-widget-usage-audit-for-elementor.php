@@ -3,7 +3,7 @@
  * Plugin Name:       Widgetoscope – Widget Usage Audit for Elementor
  * Plugin URI:        https://github.com/ignacionelson/widgets-analyzer-for-elementor
  * Description:       Analyze and track Elementor widget usage across all content types in your WordPress site.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  elementor
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'WAFE_PLUGIN_FILE', __FILE__ );
 define( 'WAFE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WAFE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'WAFE_PLUGIN_VERSION', '1.0.0' );
+define( 'WAFE_PLUGIN_VERSION', '1.0.1' );
 define( 'WAFE_DB_VERSION', '1.0.0' );
 
 require_once WAFE_PLUGIN_DIR . 'includes/class-wafe-database.php';

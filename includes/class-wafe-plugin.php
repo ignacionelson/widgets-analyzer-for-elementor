@@ -319,6 +319,12 @@ class WAFE_Plugin {
 					$values[] = $other;
 				}
 				$data = $this->build_chart_data( $labels, $values, __( 'Widget Distribution', 'widgetoscope-widget-usage-audit-for-elementor' ) );
+				if ( $other > 0 ) {
+					// Neutral grey for "Others", so it never shares a color with a real widget.
+					$last = count( $values ) - 1;
+					$data['datasets'][0]['backgroundColor'][ $last ] = '#a7aaad';
+					$data['datasets'][0]['borderColor'][ $last ]     = '#a7aaad';
+				}
 				break;
 
 			case 'top_widgets':
